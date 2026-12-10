@@ -43,6 +43,22 @@ or clone the repository if you need them.
 
 ## Basic Usage
 
+Create a unit of work to save several changes together. Register the parent before
+its children so their foreign keys already exist when the child rows are written.
+
+```php
+$work = $worm->newUnitOfWork();
+$work->save($teamModel, $teamRecord, $team);
+$work->saveRelatedEntities($teamModel, "members", $teamRecord, $memberRecords, $members);
+$work->flush();
+```
+
+Registration captures the supplied record arrays. Queries see the pending writes
+only after `flush()`, which executes them in registration order in its own transaction.
+Use `$work->delete($model, $id)` to queue deletion of a managed record.
+Start a fresh unit after every flush attempt, including a failure. The immediate
+`$worm->save()` and `$worm->delete()` methods remain available.
+
 ## Advanced Usage
 
 A rollback restores the identity map, including the objects and relationships it held

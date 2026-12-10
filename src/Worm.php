@@ -32,6 +32,11 @@ class Worm
         $this->persister = new Persister($connection, $identityMap);
     }
 
+    public function newUnitOfWork(): UnitOfWork
+    {
+        return new UnitOfWork($this);
+    }
+
     public function query(ModelInterface $model): SelectQueryBuilder
     {
         return new SelectQueryBuilder($model, $this->queryExecutor);
@@ -101,10 +106,11 @@ class Worm
             throw new RuntimeException("Failed to roll back the transaction.");
         }
 
-        if ($this->transactionSnapshot !== null) {
+        $snapshot = $this->transactionSnapshot;
+        if ($snapshot !== null) {
             $this
                 ->getIdentityMap()
-                ->restore($this->transactionSnapshot);
+                ->restore($snapshot);
         }
         $this->transactionSnapshot = null;
     }

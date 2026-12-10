@@ -55,6 +55,29 @@ final class PersistenceTest extends TestCase
         $this->connection->execute("INSERT INTO notes VALUES (20, 1)");
     }
 
+    public function testUnitOfWorkRollsBackEarlierWritesAndRestoresRelationships(): void
+    {
+        $parent = $this->worm
+            ->query($this->parent)
+            ->withRelationships(["items"])
+            ->fetchById(1);
+        $map = $this->worm->getIdentityMap();
+        $before = $map->getMap();
+        $work = $this->worm->newUnitOfWork();
+        $work->saveRelatedEntities($this->parent, "items", $parent, [["id" => 11]]);
+        $work->save($this->parent, ["id" => 2]); // Existing row outside this identity map.
+
+        try {
+            $work->flush();
+            self::fail("The duplicate primary key must fail.");
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString("Duplicate entry", $exception->getMessage());
+        }
+
+        self::assertSame([10, 20], array_column($this->connection->fetchAll("SELECT id FROM items ORDER BY id"), "id"));
+        self::assertSame($before, $map->getMap());
+    }
+
     public function testSavingAnUnchangedListPreservesRowsOfAnotherParent(): void
     {
         $row = $this->worm
