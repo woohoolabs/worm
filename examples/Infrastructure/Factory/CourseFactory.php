@@ -28,7 +28,7 @@ class CourseFactory extends AbstractFactory
     public function createCourses(array $entities): array
     {
         return array_map(
-            function (array $entity) {
+            function (array $entity): Course {
                 return $this->createCourse($entity);
             },
             $entities

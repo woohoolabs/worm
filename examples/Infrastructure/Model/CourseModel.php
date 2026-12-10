@@ -10,18 +10,12 @@ use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 
 class CourseModel extends AbstractModel
 {
-    /** @var string */
-    public $id;
-    /** @var string */
-    public $name;
-    /** @var string */
-    public $description;
-    /** @var string */
-    public $credit;
-    /** @var string */
-    public $language;
-    /** @var string */
-    public $classes;
+    public string $id = "id";
+    public string $name = "name";
+    public string $description = "description";
+    public string $credit = "credit";
+    public string $language = "language";
+    public string $classes = "classes";
     public ClassModel $classModel;
 
     public function __construct(ClassModel $classModel)

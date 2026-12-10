@@ -43,10 +43,7 @@ class CourseRepository extends AbstractRepository
         return $this->courseFactory->createCourses($courses);
     }
 
-    /**
-     * @return void
-     */
-    public function save(Course $course)
+    public function save(Course $course): void
     {
         $record = $this->model->mapCourse($course);
 

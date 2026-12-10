@@ -13,8 +13,7 @@ class SchoolClass
     private int $teacherId;
     /** @var Student[] */
     private array $students;
-    /** @var DateTimeImmutable */
-    private $datetime;
+    private DateTimeImmutable $datetime;
 
     /**
      * @param Student[] $students

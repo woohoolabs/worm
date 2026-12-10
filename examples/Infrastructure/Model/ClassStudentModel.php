@@ -8,12 +8,9 @@ use WoohooLabs\Worm\Model\AbstractModel;
 
 class ClassStudentModel extends AbstractModel
 {
-    /** @var string */
-    public $id;
-    /** @var string */
-    public $class_id;
-    /** @var string */
-    public $student_id;
+    public string $id = "id";
+    public string $class_id = "class_id";
+    public string $student_id = "student_id";
 
     public function getTable(): string
     {

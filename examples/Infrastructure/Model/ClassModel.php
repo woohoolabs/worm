@@ -11,12 +11,12 @@ use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 
 class ClassModel extends AbstractModel
 {
-    public $id;
-    public $course_id;
-    public $room_id;
-    public $teacher_id;
-    public $students;
-    public $datetime;
+    public string $id = "id";
+    public string $course_id = "course_id";
+    public string $room_id = "room_id";
+    public string $teacher_id = "teacher_id";
+    public string $students = "students";
+    public string $datetime = "datetime";
 
     private ClassStudentModel $classStudentModel;
     private StudentModel $studentModel;

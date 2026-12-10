@@ -32,17 +32,17 @@ class Course
         return $this->id;
     }
 
-    public function setName(string $name)
+    public function setName(string $name): void
     {
         $this->name = $name;
     }
 
-    public function getName()
+    public function getName(): string
     {
         return $this->name;
     }
 
-    public function setDescription(string $description)
+    public function setDescription(string $description): void
     {
         $this->description = $description;
     }
@@ -70,7 +70,7 @@ class Course
         return $this->classes;
     }
 
-    public function removeClass($id): void
+    public function removeClass(int $id): void
     {
         foreach ($this->classes as $key => $class) {
             if ($class->getId() === $id) {

@@ -17,7 +17,11 @@ abstract class AbstractFactory
         $this->identityMap = $identityMap;
     }
 
-    protected function createObject(ModelInterface $model, array $entity, callable $factory)
+    /**
+     * @param array<string, mixed> $entity
+     * @param callable(): object $factory
+     */
+    protected function createObject(ModelInterface $model, array $entity, callable $factory): object
     {
         if ($model->getId($entity) === null) {
             throw new LogicException("The ID of the record must be present!");
