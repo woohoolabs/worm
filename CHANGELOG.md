@@ -6,6 +6,7 @@ ADDED:
 
 BC BREAKS:
 
+- Worm::saveRelatedEntities() uses the current Worm transaction or opens one for the collection. Open surrounding transactions through Worm.
 - Saving an owned child uses the referenced key from the parent and rejects an explicitly conflicting child foreign key.
 - Replace collections only for owned records. Save junction rows through their own model. Through relationships preserve shared targets when a parent is deleted.
 - Overrides of IdentityMap::addRelatedIdentity() must accept the optional array $ownerKey parameter.
@@ -24,6 +25,7 @@ REMOVED:
 
 FIXED:
 
+- Check ownership in the DELETE itself so a stale collection cannot remove a row moved by another writer.
 - Stop transitive eager loading after the first repeated model on each path, including self-references and bidirectional relationships.
 - Invalidate every owned relationship pointing to the former foreign-key value when a child is moved or reloaded.
 - Forget incoming references on deletion or eviction so an old owner cannot delete another row that reused the same primary key.

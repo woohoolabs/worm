@@ -66,6 +66,10 @@ relationship, update the foreign key on the parent. For a through relationship,
 insert or delete the link using the junction model. This also lets you supply
 required columns on the junction row.
 
+Collection replacement runs inside a Worm transaction. Orphan deletion checks
+the owner in the database. Start an enclosing transaction through Worm to group
+several saves, and let exceptions propagate to roll them all back.
+
 ## Examples
 
 Run `make up` from the project directory and open [the example](http://localhost:8081).

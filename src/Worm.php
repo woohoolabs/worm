@@ -134,7 +134,12 @@ class Worm
         array $relatedRecord,
         array $relatedEntities
     ): void {
-        $this->persister->saveRelatedEntities($model, $relationship, $record, $relatedRecord, $relatedEntities);
+        $save = fn () => $this->persister->saveRelatedEntities($model, $relationship, $record, $relatedRecord, $relatedEntities);
+        if ($this->transactionSnapshot !== null) {
+            $save();
+        } else {
+            $this->transaction($save);
+        }
     }
 
     public function delete(ModelInterface $model, mixed $id): void

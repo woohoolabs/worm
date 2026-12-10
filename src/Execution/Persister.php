@@ -10,6 +10,7 @@ use RuntimeException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilder;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
+use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
 use WoohooLabs\Larva\Query\Update\UpdateQueryBuilder;
 use WoohooLabs\Worm\Model\ModelInterface;
 use WoohooLabs\Worm\Model\Relationship\BelongsToOneRelationship;
@@ -84,8 +85,12 @@ class Persister
 
         $deletedIds = array_diff_key($this->identityMap->getRelatedIds($type, $hash, $relationship), $relatedHashes);
 
+        $ownerKey = $association instanceof HasOneRelationship ? $association->getOwnerKey($record) : [];
+        if ($deletedIds !== [] && $association instanceof HasOneRelationship && $ownerKey === []) {
+            throw new InvalidArgumentException("The parent record must contain the referenced key to remove a child.");
+        }
         foreach ($deletedIds as $deletedHash => $deletedId) {
-            $this->delete($relatedModel, $deletedId);
+            $this->doDelete($relatedModel, $deletedId, $ownerKey);
             $this->identityMap->removeRelatedIdentity($type, $hash, $relationship, (string) $deletedHash);
         }
     }
@@ -178,7 +183,7 @@ class Persister
         }
     }
 
-    private function doDelete(ModelInterface $model, mixed $id): void
+    private function doDelete(ModelInterface $model, mixed $id, array $ownerKey = []): void
     {
         $type = $model->getTable();
         $hash = $model->getHashFromId($id);
@@ -187,12 +192,33 @@ class Persister
             return;
         }
 
+        $condition = $model->createConditionBuilder($id);
+        foreach ($ownerKey as $column => $value) {
+            $condition
+                ->and()
+                ->columnToValue($column, "=", $value);
+        }
         $query = DeleteQueryBuilder::create()
             ->from($model->getTable())
-            ->where($model->createConditionBuilder($id));
+            ->where($condition);
 
         if ($query->execute($this->connection) === false) {
             throw new RuntimeException("Failed to delete the record.");
+        }
+
+        // Larva returns execution success even when the ownership predicate matched zero rows.
+        if ($ownerKey !== []) {
+            $remaining = SelectQueryBuilder::create()
+                ->selectColumns(array_keys($ownerKey))
+                ->from($type)
+                ->where($model->createConditionBuilder($id))
+                ->lockForUpdate()
+                ->fetchAll($this->connection);
+            if ($remaining !== []) {
+                $this->identityMap->observeRecord($type, $hash, $remaining[0]);
+
+                return;
+            }
         }
 
         $model->cascadeDelete($this, $id);

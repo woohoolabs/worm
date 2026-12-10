@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests\Integration;
 
+use InvalidArgumentException;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -292,5 +293,36 @@ final class PersistenceTest extends TestCase
         $this->worm->saveRelatedEntities($this->parent, "members", ["id" => 1], [["id" => 7]], []);
         $this->worm->saveRelatedEntities($this->parent, "members", ["id" => 1], [["id" => 7]], []);
         self::assertSame([["parent_id" => 1, "id" => 7]], $this->connection->fetchAll("SELECT * FROM members"));
+    }
+
+    public function testReplacingAStaleCollectionDoesNotDeleteAChildMovedInTheDatabase(): void
+    {
+        $parent = $this->worm
+            ->query($this->parent)
+            ->withRelationships(["items"])
+            ->fetchById(1);
+        $this->connection->execute("UPDATE items SET parent_id = 2 WHERE id = 10");
+
+        $this->worm->saveRelatedEntities($this->parent, "items", $parent, [], []);
+        self::assertSame(2, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
+        $map = $this->worm->getIdentityMap();
+        self::assertSame(IdentityMap::STATE_MANAGED, $map->getState("items", "10."));
+        self::assertSame([], $map->getRelatedIds("parents", "1.", "items"));
+    }
+
+    public function testInvalidSecondRecordRollsBackTheFirstRecordAndTheMap(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        try {
+            $this->worm->saveRelatedEntities($this->parent, "items", ["id" => 1], [["id" => 11], ["id" => 12, "parent_id" => 2]], []);
+        } finally {
+            self::assertSame(0, $this->connection->fetchColumn("SELECT COUNT(*) FROM items WHERE id IN (11, 12)"));
+            self::assertSame(
+                [],
+                $this->worm
+                    ->getIdentityMap()
+                    ->getMap()
+            );
+        }
     }
 }
