@@ -7,6 +7,7 @@ ADDED:
 
 BC BREAKS:
 
+- Re-entering an object factory for the same table and identity now throws `LogicException`.
 - Boolean primary keys use 0 and 1 in identity hashes. Finite float keys use the same precision as Larva binding them to SQL.
 - Worm::saveRelatedEntities() uses the current Worm transaction or opens one for the collection. Open surrounding transactions through Worm.
 - Saving an owned child uses the referenced key from the parent and rejects an explicitly conflicting child foreign key.

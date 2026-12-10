@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Execution;
 
+use LogicException;
+use WeakMap;
 use WoohooLabs\Worm\Model\KeyValue;
 use WoohooLabs\Worm\Model\ModelInterface;
 
@@ -76,7 +78,7 @@ class IdentityMap
             return $factory();
         }
 
-        $object = $this->getObject($type, $hash) ?? $factory();
+        $object = $this->getObject($type, $hash) ?? $this->runFactory($type, $hash, $factory);
         $this->addIdentity($type, $hash, $object);
 
         return $object;
@@ -222,6 +224,31 @@ class IdentityMap
     {
         $this->identityMap = $snapshot->identityMap;
         $this->incoming = $snapshot->incoming;
+    }
+
+    /**
+     * @param callable(): mixed $factory
+     */
+    private function runFactory(string $type, string $hash, callable $factory): mixed
+    {
+        /** @var WeakMap<self, array<string, array<string, true>>> $activeByMap */
+        static $activeByMap = new WeakMap();
+
+        $activeByMap[$this] ??= [];
+        $activeIdentities = &$activeByMap[$this];
+        if (isset($activeIdentities[$type][$hash])) {
+            throw new LogicException("The factory for table '$type' is already running for identity '$hash'.");
+        }
+
+        $activeIdentities[$type][$hash] = true;
+        try {
+            return $factory();
+        } finally {
+            unset($activeIdentities[$type][$hash]);
+            if (($activeIdentities[$type] ?? []) === []) {
+                unset($activeIdentities[$type]);
+            }
+        }
     }
 
     private function ownerKeyChanged(array $ownerKey, array $record): bool

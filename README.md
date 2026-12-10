@@ -61,6 +61,11 @@ Specify an order when it matters which children are returned.
 A record-only save preserves the hydrated instance. Pass an object to `save()`
 to register that instance, for example when replacing an immutable entity.
 
+A factory may load other records while creating an object. If a nested lookup
+would start another factory for the same table and primary key, Worm throws
+`LogicException`. For a child that needs a back-reference, create the parent
+first and pass that instance to the child.
+
 Use `saveRelatedEntities()` for owned child collections. For a belongs-to
 relationship, update the foreign key on the parent. For a through relationship,
 insert or delete the link using the junction model. This also lets you supply
