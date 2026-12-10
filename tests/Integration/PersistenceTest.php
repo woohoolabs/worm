@@ -99,4 +99,17 @@ final class PersistenceTest extends TestCase
         $this->worm->saveRelatedEntities($this->parent, "items", $parent, $parent["items"], []);
         self::assertSame(1, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
     }
+
+    public function testCascadeInvalidatesChildAndRemovesParentLink(): void
+    {
+        $this->worm
+            ->query($this->parent)
+            ->withRelationships(["items"])
+            ->fetchById(1);
+        $this->worm->delete($this->parent, 1);
+
+        $map = $this->worm->getIdentityMap();
+        self::assertSame(IdentityMap::STATE_DELETED, $map->getState("items", "10."));
+        self::assertSame([], $map->getRelatedIds("parents", "1.", "items"));
+    }
 }

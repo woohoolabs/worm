@@ -19,6 +19,7 @@ REMOVED:
 
 FIXED:
 
+- Invalidate cascaded children through the correct parent key, including composite keys.
 - Keep a moved child when its old collection is saved and allow removed children to be inserted again.
 - Keep separate snapshots for each named relationship, including when two target tables contain the same ID.
 - Distinguish composite IDs containing separators and keep rows with incomplete primary keys out of the identity map.

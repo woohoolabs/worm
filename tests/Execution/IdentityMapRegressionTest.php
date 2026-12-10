@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests\Execution;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
@@ -93,5 +94,33 @@ final class IdentityMapRegressionTest extends TestCase
 
             self::fail("A failed write must be reported.");
         }
+    }
+
+    public static function parentKeys(): array
+    {
+        return [
+            "integer" => [["id"], 42],
+            "string" => [["id"], "parent"],
+            "composite" => [["tenant", "id"], ["id" => "x.y", "tenant" => "a\0b"]],
+        ];
+    }
+
+    #[DataProvider("parentKeys")]
+    public function testCascadeInvalidatesOnlyTheSpecifiedParentLink(array $keys, mixed $id): void
+    {
+        $map = new IdentityMap();
+        $parent = new RecordModel("parents", $keys);
+        $hash = $parent->getHashFromId($id);
+        $map->addRelatedIdentity("parents", $hash, "items", "items", "7.", 7);
+        $map->addRelatedIdentity("parents", $hash, "notes", "notes", "7.", 7);
+        $map->addIdentity("items", "7.", new stdClass());
+        $map->addIdentity("notes", "7.", new stdClass());
+        $parent->cascadeDelete(new Persister(new DummyConnection(), $map), $id);
+
+        self::assertSame(IdentityMap::STATE_DELETED, $map->getState("items", "7."));
+        self::assertFalse($map->hasObject("items", "7."));
+        self::assertSame([], $map->getRelatedIds("parents", $hash, "items"));
+        self::assertTrue($map->hasObject("notes", "7."));
+        self::assertSame(["7." => 7], $map->getRelatedIds("parents", $hash, "notes"));
     }
 }
