@@ -21,12 +21,29 @@ jobs:
       matrix:
         php: ["8.4", "8.5", "8.6"]
         dependencies: [lowest, highest]
+        mysql: ["8.0", "8.4", "9.7", "26.10"]
+    env:
+      MYSQL_TEST_HOST: 127.0.0.1
+      MYSQL_TEST_PASSWORD: test
+    services:
+      mysql:
+        image: mysql:${{ matrix.mysql }}
+        env:
+          MYSQL_DATABASE: probe
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=3s --health-retries=30
     steps:
       - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "${{ matrix.php }}"
           tools: composer:v2
+          extensions: pdo_mysql
           coverage: none
       - name: Resolve dependencies
         run: composer update --no-interaction --prefer-dist ${{ matrix.dependencies == 'lowest' && '--prefer-lowest' || '' }}
@@ -40,6 +57,7 @@ jobs:
         with:
           php-version: "8.5"
           tools: composer:v2
+          extensions: pdo_mysql
           coverage: none
       - run: composer validate --strict
       - run: composer install --no-interaction --prefer-dist
@@ -53,18 +71,35 @@ jobs:
         with:
           php-version: "8.5"
           tools: composer:v2
+          extensions: pdo_mysql
           coverage: none
       - run: composer install --no-interaction --prefer-dist
       - run: composer phpstan
 
   code-coverage:
     runs-on: ubuntu-latest
+    env:
+      MYSQL_TEST_HOST: 127.0.0.1
+      MYSQL_TEST_PASSWORD: test
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: probe
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=3s --health-retries=30
     steps:
       - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
           tools: composer:v2
+          extensions: pdo_mysql
           coverage: xdebug
       - run: composer install --no-interaction --prefer-dist
       - run: vendor/bin/phpunit --coverage-filter src --coverage-clover=build/logs/clover.xml
