@@ -64,6 +64,7 @@ final class PersistenceTest extends TestCase
         $this->worm
             ->query($this->item)
             ->fetchById(20);
+        self::assertArrayHasKey("items", $row);
         $this->worm->saveRelatedEntities($this->parent, "items", $row, $row["items"], []);
 
         foreach ($this->connection->getLog() as $entry) {
@@ -103,6 +104,7 @@ final class PersistenceTest extends TestCase
                 ->getIdentityMap()
                 ->getRelatedIds("parents", "1.", "items")
         );
+        self::assertArrayHasKey("items", $parent);
         $this->worm->saveRelatedEntities($this->parent, "items", $parent, $parent["items"], []);
         self::assertSame(1, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
     }
@@ -268,8 +270,10 @@ final class PersistenceTest extends TestCase
             ->withRelationships(["first"])
             ->orderBy("id")
             ->fetchAll();
-        self::assertSame([["id" => 10, "parent_id" => 1]], $rows[0]["first"]);
-        self::assertSame([["id" => 20, "parent_id" => 2]], $rows[1]["first"]);
+        self::assertSame([
+            ["id" => 1, "first" => [["id" => 10, "parent_id" => 1]]],
+            ["id" => 2, "first" => [["id" => 20, "parent_id" => 2]]],
+        ], $rows);
     }
 
     public function testFilteredRelationshipCanBeLoadedForSuccessiveParents(): void
@@ -277,8 +281,8 @@ final class PersistenceTest extends TestCase
         $query = $this->worm
             ->query($this->parent)
             ->withRelationships(["filtered"]);
-        self::assertSame([10], array_column($query->fetchById(1)["filtered"], "id"));
-        self::assertSame([20], array_column($query->fetchById(2)["filtered"], "id"));
+        self::assertSame(["id" => 1, "filtered" => [["id" => 10, "parent_id" => 1]]], $query->fetchById(1));
+        self::assertSame(["id" => 2, "filtered" => [["id" => 20, "parent_id" => 2]]], $query->fetchById(2));
     }
 
     public function testThroughRelationshipKeepsTargetIdsAndCorrelatesHas(): void

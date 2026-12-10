@@ -20,10 +20,12 @@ use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 
 use function array_key_exists;
 use function array_keys;
+use function array_values;
 use function count;
 use function get_object_vars;
 use function is_array;
 use function is_callable;
+use function reset;
 use function strlen;
 
 abstract class AbstractModel implements ModelInterface
@@ -78,7 +80,7 @@ abstract class AbstractModel implements ModelInterface
 
         // Simple primary key
         if (count($primaryKeys) === 1) {
-            return $record[$primaryKeys[0]] ?? null;
+            return $record[reset($primaryKeys)] ?? null;
         }
 
         // Composite primary key
@@ -103,7 +105,7 @@ abstract class AbstractModel implements ModelInterface
     {
         $keys = $this->getPrimaryKeys();
         if (count($keys) === 1) {
-            $value = is_array($id) ? ($id[$keys[0]] ?? null) : $id;
+            $value = is_array($id) ? ($id[reset($keys)] ?? null) : $id;
 
             $part = KeyValue::normalize($value);
 
@@ -133,16 +135,18 @@ abstract class AbstractModel implements ModelInterface
         if ($this->getHashFromId($id) === "") {
             throw new InvalidArgumentException("A complete primary key is required.");
         }
-        if (!is_array($id)) {
-            $id = [$primaryKeys[0] => $id];
-        }
 
         $conditionBuilder = ConditionBuilder::create();
-        foreach ($primaryKeys as $k => $primaryKey) {
+        foreach (array_values($primaryKeys) as $k => $primaryKey) {
             if ($k !== 0) {
                 $conditionBuilder->and();
             }
-            $conditionBuilder->columnToValue($primaryKey, "=", $id[$primaryKey]);
+            $value = is_array($id) ? ($id[$primaryKey] ?? null) : $id;
+            if ($value === null) {
+                throw new InvalidArgumentException("A complete primary key is required.");
+            }
+
+            $conditionBuilder->columnToValue($primaryKey, "=", $value);
         }
 
         return $conditionBuilder;

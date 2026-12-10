@@ -97,11 +97,7 @@ class IdentityMap
     /** @return self::STATE_* */
     public function getState(string $type, string $hash): int
     {
-        if ($this->hasIdentity($type, $hash) === false) {
-            return self::STATE_NEW;
-        }
-
-        return $this->identityMap[$type]["ids"][$hash][0];
+        return $this->identityMap[$type]["ids"][$hash][0] ?? self::STATE_NEW;
     }
 
     /** @param self::STATE_* $state */

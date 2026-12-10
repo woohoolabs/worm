@@ -29,6 +29,6 @@ class HasManyRelationship extends HasOneRelationship
         string $relationshipName,
         array $parentEntity
     ): void {
-        $this->addManyToEntityMap($identityMap, $relationshipName, $parentEntity, $parentEntity[$relationshipName]);
+        $this->addManyToEntityMap($identityMap, $relationshipName, $parentEntity, $parentEntity[$relationshipName] ?? []);
     }
 }

@@ -12,9 +12,8 @@ use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Larva\Query\Truncate\TruncateQueryBuilderInterface;
 use WoohooLabs\Larva\Query\Update\UpdateQueryBuilderInterface;
 use WoohooLabs\Worm\Model\ModelInterface;
-use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 
-use function array_intersect;
+use function in_array;
 use function is_array;
 
 class QueryExecutor
@@ -115,26 +114,23 @@ class QueryExecutor
             return $entities;
         }
 
-        $relationshipNames = [];
-        foreach ($relationships as $key => $name) {
-            $relationshipNames[$key] = is_array($name) ? $key : $name;
-        }
+        $knownNames = $model->getRelationshipNames();
+        foreach ($relationships as $key => $selection) {
+            $relationshipName = is_array($selection) ? $key : $selection;
+            if (!in_array($relationshipName, $knownNames, true)) {
+                continue;
+            }
 
-        $relationshipModels = array_intersect($relationshipNames, $model->getRelationshipNames());
-
-        foreach ($relationshipModels as $relationshipKey => $relationshipName) {
-
-            /** @var RelationshipInterface $relationshipModel */
             $relationshipModel = $model->getRelationship($relationshipName);
 
             $relationshipQuery = $relationshipModel->getQueryBuilder($entities);
             $relatedEntities = $relationshipQuery->fetchAll($this->connection);
 
-            if (is_array($relationships[$relationshipKey])) {
+            if (is_array($selection)) {
                 $relatedEntities = $this->matchRelationships(
                     $relationshipModel->getModel(),
                     $relatedEntities,
-                    $relationships[$relationshipKey]
+                    $selection
                 );
             }
 

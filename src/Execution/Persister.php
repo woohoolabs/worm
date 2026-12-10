@@ -210,8 +210,8 @@ class Persister
                 ->where($model->createConditionBuilder($id))
                 ->lockForUpdate()
                 ->fetchAll($this->connection);
-            if ($remaining !== []) {
-                $this->identityMap->observeRecord($type, $hash, $remaining[0]);
+            foreach ($remaining as $row) {
+                $this->identityMap->observeRecord($type, $hash, $row);
 
                 return;
             }

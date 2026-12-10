@@ -29,6 +29,27 @@ final class PrimaryKeyTest extends TestCase
         self::assertSame($model->getHash(["x" => 1.0, "y" => 0]), $model->getHash(["y" => "0", "x" => "1.0"]));
     }
 
+    public function testPrimaryKeyColumnNamesCanHaveNonSequentialIndexes(): void
+    {
+        $single = new RecordModel("items", [4 => "id"]);
+        self::assertSame(7, $single->getId(["id" => 7]));
+        self::assertSame($single->getHashFromId(7), $single->getHashFromId(["id" => 7]));
+
+        $id = ["tenant" => "x", "id" => 7];
+        $model = new RecordModel("items", [4 => "tenant", 8 => "id"]);
+        $expected = (new RecordModel("items", ["tenant", "id"]))
+            ->createConditionBuilder($id)
+            ->toConditions()
+            ->getConditions();
+        self::assertSame(
+            $expected,
+            $model
+                ->createConditionBuilder($id)
+                ->toConditions()
+                ->getConditions()
+        );
+    }
+
     public static function invalidKeys(): array
     {
         return [

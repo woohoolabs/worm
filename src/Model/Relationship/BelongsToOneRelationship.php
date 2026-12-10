@@ -79,6 +79,8 @@ class BelongsToOneRelationship extends AbstractRelationship
         string $relationshipName,
         array $parentEntity
     ): void {
-        $this->addOneToEntityMap($identityMap, $relationshipName, $parentEntity, $parentEntity[$relationshipName]);
+        if (isset($parentEntity[$relationshipName])) {
+            $this->addOneToEntityMap($identityMap, $relationshipName, $parentEntity, $parentEntity[$relationshipName]);
+        }
     }
 }
