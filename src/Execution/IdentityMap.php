@@ -9,57 +9,22 @@ use WoohooLabs\Worm\Model\ModelInterface;
 use function array_key_exists;
 use function count;
 
+/**
+ * @phpstan-type RelatedIds array<array-key, mixed>
+ * @phpstan-type IdentityEntry array{self::STATE_*, array<int, RelatedIds>, mixed}
+ * @phpstan-type TableIdentities array{
+ *     ids: array<array-key, IdentityEntry>,
+ *     rels?: array<string, array{key: int, type: string}>
+ * }
+ */
 class IdentityMap
 {
     public const int STATE_NEW = 0;
     public const int STATE_MANAGED = 1;
     public const int STATE_DELETED = 2;
-    private array $identityMap = [];
 
-    public function __construct()
-    {
-        $this->identityMap = [
-            /*"user" => [
-                "ids" => [
-                    1 => [
-                        1,
-                        [
-                            0 => [
-                                1,
-                                2
-                            ],
-                        ],
-                        null,
-                    ],
-                    2 => [
-                        1,
-                        [
-                            0 => [
-                                3,
-                                4
-                            ],
-                        ],
-                        null,
-                    ],
-                ],
-                "rels" => [
-                    "addresses" => [
-                        "key" => 0,
-                        "type" => "address",
-                    ],
-                ]
-            ],
-            "address" => [
-                "ids" => [
-                    1 => [1, [], null],
-                    2 => [1, [], null],
-                    3 => [1, [], null],
-                    4 => [1, [], null],
-                ],
-                "rels" => []
-            ],*/
-        ];
-    }
+    /** @var array<string, TableIdentities> */
+    private array $identityMap = [];
 
     public function hasObject(string $type, string $hash): bool
     {
@@ -73,6 +38,8 @@ class IdentityMap
 
     public function setObject(string $type, string $hash, ?object $object): ?object
     {
+        $this->identityMap[$type]["ids"][$hash] ??= [self::STATE_NEW, [], null];
+
         return $this->identityMap[$type]["ids"][$hash][2] = $object;
     }
 
@@ -115,12 +82,15 @@ class IdentityMap
     public function addIdentity(string $type, string $hash, mixed $object = null): void
     {
         if ($this->getState($type, $hash) === self::STATE_MANAGED) {
+            $this->identityMap[$type]["ids"][$hash][2] ??= $object;
+
             return;
         }
 
         $this->identityMap[$type]["ids"][$hash] = [self::STATE_MANAGED, [], $object];
     }
 
+    /** @return self::STATE_* */
     public function getState(string $type, string $hash): int
     {
         if ($this->hasIdentity($type, $hash) === false) {
@@ -130,8 +100,10 @@ class IdentityMap
         return $this->identityMap[$type]["ids"][$hash][0];
     }
 
+    /** @param self::STATE_* $state */
     public function setState(string $type, string $hash, int $state): void
     {
+        $this->identityMap[$type]["ids"][$hash] ??= [self::STATE_NEW, [], null];
         $this->identityMap[$type]["ids"][$hash][0] = $state;
     }
 
@@ -147,6 +119,7 @@ class IdentityMap
         return array_key_exists($relatedHash, $relatedIds);
     }
 
+    /** @return RelatedIds */
     public function getRelatedIds(string $type, string $hash, string $relationship): array
     {
         $relationshipKey = $this->getRelationshipKey($type, $relationship);
@@ -189,6 +162,7 @@ class IdentityMap
         unset($this->identityMap[$type]["ids"][$hash][1][$relationshipKey][$relatedHash]);
     }
 
+    /** @return array<string, TableIdentities> */
     public function getMap(): array
     {
         return $this->identityMap;

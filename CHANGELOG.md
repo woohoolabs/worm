@@ -16,6 +16,7 @@ REMOVED:
 
 FIXED:
 
+- Reuse the first hydrated object when a query has already registered its primary key.
 - Skip rows with missing or null keys when matching to-one and to-many relationships.
 
 ## 0.7.4 - 2020-06-23

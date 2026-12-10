@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WoohooLabs\Worm\Tests\TestDouble;
+
+use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
+use WoohooLabs\Worm\Model\AbstractModel;
+use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
+
+final class RecordModel extends AbstractModel
+{
+    public function __construct(
+        private readonly string $table,
+        private readonly array $keys = ["id"]
+    ) {
+        parent::__construct();
+    }
+
+    public function getTable(): string
+    {
+        return $this->table;
+    }
+
+    public function getPrimaryKeys(): array
+    {
+        return $this->keys;
+    }
+
+    protected function getRelationships(): array
+    {
+        if ($this->table !== "parents") {
+            return [];
+        }
+
+        return [
+            "items" => fn (): RelationshipInterface => $this
+                ->hasMany(new self("items"), "parent_id", "id", true)
+                ->toRelationship(),
+            "notes" => fn (): RelationshipInterface => $this
+                ->hasMany(new self("notes"), "parent_id", "id")
+                ->toRelationship(),
+            "filtered" => fn (): RelationshipInterface => $this
+                ->hasMany(new self("items"), "parent_id", "id")
+                ->where(
+                    ConditionBuilder::create()
+                        ->columnToValue("id", ">", 0)
+                )
+                ->toRelationship(),
+            "first" => fn (): RelationshipInterface => $this
+                ->hasMany(new self("items"), "parent_id", "id")
+                ->orderBy("id")
+                ->limit(1)
+                ->toRelationship(),
+            "linked" => fn (): RelationshipInterface => $this
+                ->hasManyThrough("id", new self("links"), "owner", "item", new self("items"), "id")
+                ->toRelationship(),
+        ];
+    }
+}
