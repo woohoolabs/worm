@@ -14,6 +14,8 @@ REMOVED:
 
 FIXED:
 
+- Skip rows with missing or null keys when matching to-one and to-many relationships.
+
 ## 0.7.4 - 2020-06-23
 
 ADDED:

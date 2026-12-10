@@ -150,7 +150,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
 
         foreach ($entities as $key => $entity) {
             // Check if the entity has related entities
-            if (isset($relatedEntityMap[$entity[$field]]) === false) {
+            if (isset($entity[$field], $relatedEntityMap[$entity[$field]]) === false) {
                 continue;
             }
 
@@ -178,7 +178,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
 
         foreach ($entities as $key => $entity) {
             // Check if the entity has related entities
-            if (isset($relatedEntityMap[$entity[$field]]) === false) {
+            if (isset($entity[$field], $relatedEntityMap[$entity[$field]]) === false) {
                 continue;
             }
 
@@ -236,7 +236,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
     {
         $entityMap = [];
         foreach ($entities as $entity) {
-            if (array_key_exists($field, $entity) === false) {
+            if (isset($entity[$field]) === false) {
                 continue;
             }
 
@@ -250,7 +250,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
     {
         $entityMap = [];
         foreach ($entities as $entity) {
-            if (array_key_exists($field, $entity) === false) {
+            if (isset($entity[$field]) === false) {
                 continue;
             }
 
