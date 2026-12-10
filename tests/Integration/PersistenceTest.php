@@ -189,4 +189,33 @@ final class PersistenceTest extends TestCase
         self::assertTrue($delete->executeById(20));
         self::assertSame(0, $this->connection->fetchColumn("SELECT COUNT(*) FROM items"));
     }
+
+    public function testCountingAndFindingDoNotChangeTheQuery(): void
+    {
+        $query = $this->worm
+            ->query($this->item)
+            ->selectColumn("id")
+            ->orderBy("id");
+        self::assertSame(2, $query->fetchCount());
+        self::assertSame(["id" => 20], $query->fetchById(20));
+        self::assertSame([["id" => 10], ["id" => 20]], $query->fetchAll());
+    }
+
+    public function testCountingDistinctGroupsAndNonNullValuesRespectsPagination(): void
+    {
+        $this->connection->execute("INSERT INTO items VALUES (11, 1), (12, NULL)");
+        $query = $this->worm
+            ->query($this->item)
+            ->selectColumn("parent_id")
+            ->distinct();
+        self::assertSame(3, $query->fetchCount());
+        self::assertSame(2, $query->fetchCount("parent_id"));
+        $query
+            ->groupBy("parent_id")
+            ->orderBy("parent_id")
+            ->limit(1)
+            ->offset(1);
+        self::assertSame(1, $query->fetchCount());
+        self::assertSame([["parent_id" => 1]], $query->fetchAll());
+    }
 }

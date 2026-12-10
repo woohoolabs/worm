@@ -6,6 +6,7 @@ ADDED:
 
 BC BREAKS:
 
+- fetchCount() counts the result rows after grouping, DISTINCT, limit and offset. A named count column must appear in the selection.
 - Nested transactions throw LogicException. Failed begin, commit and rollback operations report an error.
 - When an insert, update or delete returns false, Worm throws `RuntimeException` and preserves the identity map.
 - Saving a related record requires complete primary keys for both the owner and child.

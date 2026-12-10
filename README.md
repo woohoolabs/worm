@@ -49,6 +49,11 @@ A rollback restores the identity map, including the objects and relationships it
 when the transaction began. Changes your application made to an object's properties
 remain in memory. Start a separate transaction after the current one finishes.
 
+`fetchCount()` counts the rows that the query would return, including any grouping,
+`DISTINCT`, limit and offset. Pass a selected column name to count its non-null
+values. To get a total for pagination, call it before applying the page limit and offset.
+The same builder can then fetch the page.
+
 ## Examples
 
 Run `make up` from the project directory and open [the example](http://localhost:8081).

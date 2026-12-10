@@ -190,9 +190,11 @@ class SelectQueryBuilder
 
     public function fetchCount(string $column = "*"): int
     {
-        $this->queryBuilder->selectCount($column);
+        $count = LarvaSelectQueryBuilder::create()
+            ->selectCount($column)
+            ->fromSubquery($this->queryBuilder, "worm_count");
 
-        return (int) $this->executor->fetchColumn($this->queryBuilder);
+        return (int) $this->executor->fetchColumn($count);
     }
 
     public function getSql(): string
