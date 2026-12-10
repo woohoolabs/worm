@@ -273,4 +273,16 @@ final class PersistenceTest extends TestCase
 
         self::assertSame(2, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
     }
+
+    public function testDirectSaveInvalidatesEveryOwnedAliasOfTheOldParent(): void
+    {
+        $parent = $this->worm
+            ->query($this->parent)
+            ->withRelationships(["items", "first"])
+            ->fetchById(1);
+        $this->worm->save($this->item, ["id" => 10, "parent_id" => 2], null);
+        $this->worm->saveRelatedEntities($this->parent, "first", $parent, [], []);
+        $this->worm->saveRelatedEntities($this->parent, "items", $parent, [], []);
+        self::assertSame(2, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
+    }
 }

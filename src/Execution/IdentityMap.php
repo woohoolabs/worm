@@ -8,6 +8,7 @@ use WoohooLabs\Worm\Model\ModelInterface;
 
 use function array_key_exists;
 use function count;
+use function is_int;
 
 /**
  * @phpstan-type RelatedIds array<array-key, mixed>
@@ -25,6 +26,9 @@ class IdentityMap
 
     /** @var array<string, TableIdentities> */
     private array $identityMap = [];
+
+    /** @var array<string, array<string, array<string, array<string, array<int|string, array<string, mixed>>>>>> */
+    private array $incoming = [];
 
     public function hasObject(string $type, string $hash): bool
     {
@@ -55,6 +59,7 @@ class IdentityMap
             return $factory();
         }
 
+        $this->observeRecord($type, $hash, $entity);
         $object = $this->createObjectFromHash($type, $hash, $factory);
 
         $model->addRelationshipsToIdentityMap($this, $entity);
@@ -120,22 +125,21 @@ class IdentityMap
 
     public function removeIdentity(string $type, string $hash): void
     {
-        unset($this->identityMap[$type]["ids"][$hash]);
-
-        foreach ($this->identityMap as $ownerType => $owners) {
-            foreach ($owners["rels"] ?? [] as $relationship) {
-                if ($relationship["type"] !== $type) {
-                    continue;
-                }
-
-                $key = $relationship["key"];
-                foreach ($owners["ids"] as $ownerHash => $entry) {
-                    if (isset($entry[1][$key][$hash])) {
-                        unset($this->identityMap[$ownerType]["ids"][$ownerHash][1][$key][$hash]);
-                    }
+        foreach ($this->incoming[$type][$hash] ?? [] as $ownerType => $relationships) {
+            foreach ($relationships as $relationship => $owners) {
+                foreach ($owners as $ownerHash => $_) {
+                    $this->removeRelatedIdentity($ownerType, (string) $ownerHash, $relationship, $hash);
                 }
             }
         }
+
+        foreach ($this->identityMap[$type]["rels"] ?? [] as $relationship => $definition) {
+            foreach ($this->getRelatedIds($type, $hash, $relationship) as $relatedHash => $_) {
+                $this->removeRelatedIdentity($type, $hash, $relationship, (string) $relatedHash);
+            }
+        }
+
+        unset($this->identityMap[$type]["ids"][$hash], $this->incoming[$type][$hash]);
     }
 
     public function hasRelatedIdentity(string $type, string $hash, string $relationship, string $relatedHash): bool
@@ -162,7 +166,8 @@ class IdentityMap
         string $relationship,
         string $relatedType,
         string $relatedHash,
-        mixed $relatedId
+        mixed $relatedId,
+        array $ownerKey = []
     ): void {
         $this->addIdentity($type, $hash);
 
@@ -171,6 +176,10 @@ class IdentityMap
             $relationshipKey = $this->setRelationship($type, $relationship, $relatedType);
         }
 
+        if ($ownerKey !== []) {
+            $this->observeRecord($relatedType, $relatedHash, $ownerKey);
+        }
+        $this->incoming[$relatedType][$relatedHash][$type][$relationship][$hash] = $ownerKey;
         $this->identityMap[$type]["ids"][$hash][1][$relationshipKey][$relatedHash] = $relatedId;
     }
 
@@ -180,18 +189,58 @@ class IdentityMap
             return;
         }
 
-        $relationshipKey = $this->getRelationshipKey($type, $relationship);
-        if ($relationshipKey === null) {
+        $definition = $this->identityMap[$type]["rels"][$relationship] ?? null;
+        if ($definition === null) {
             return;
         }
 
-        unset($this->identityMap[$type]["ids"][$hash][1][$relationshipKey][$relatedHash]);
+        $relationshipKey = $definition["key"];
+        $relatedType = $definition["type"];
+        unset(
+            $this->identityMap[$type]["ids"][$hash][1][$relationshipKey][$relatedHash],
+            $this->incoming[$relatedType][$relatedHash][$type][$relationship][$hash]
+        );
     }
 
     /** @return array<string, TableIdentities> */
     public function getMap(): array
     {
         return $this->identityMap;
+    }
+
+    public function observeRecord(string $type, string $hash, array $record): void
+    {
+        foreach ($this->incoming[$type][$hash] ?? [] as $ownerType => $relationships) {
+            foreach ($relationships as $relationship => $owners) {
+                foreach ($owners as $ownerHash => $ownerKey) {
+                    if ($this->ownerKeyChanged($ownerKey, $record)) {
+                        $this->removeRelatedIdentity($ownerType, (string) $ownerHash, $relationship, $hash);
+                    }
+                }
+            }
+        }
+    }
+
+    public function restore(self $snapshot): void
+    {
+        $this->identityMap = $snapshot->identityMap;
+        $this->incoming = $snapshot->incoming;
+    }
+
+    private function ownerKeyChanged(array $ownerKey, array $record): bool
+    {
+        foreach ($ownerKey as $column => $previous) {
+            if (array_key_exists($column, $record)) {
+                $current = $record[$column];
+                $current = is_int($current) ? (string) $current : $current;
+                $previous = is_int($previous) ? (string) $previous : $previous;
+                if ($current !== $previous) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private function getRelationshipKey(string $type, string $relationship): ?int
@@ -209,24 +258,5 @@ class IdentityMap
         ];
 
         return $key;
-    }
-
-    public function removePreviousOwner(string $type, string $ownerHash, string $relationship, string $relatedHash): void
-    {
-        $key = $this->getRelationshipKey($type, $relationship);
-        if ($key === null) {
-            return;
-        }
-
-        foreach ($this->identityMap[$type]["ids"] as $hash => $entry) {
-            if ((string) $hash !== $ownerHash && isset($entry[1][$key][$relatedHash])) {
-                unset($this->identityMap[$type]["ids"][$hash][1][$key][$relatedHash]);
-            }
-        }
-    }
-
-    public function restore(self $snapshot): void
-    {
-        $this->identityMap = $snapshot->identityMap;
     }
 }

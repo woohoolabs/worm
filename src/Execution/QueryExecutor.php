@@ -94,6 +94,7 @@ class QueryExecutor
             $hash = $model->getHash($entity);
 
             if ($hash !== "") {
+                $this->identityMap->observeRecord($model->getTable(), $hash, $entity);
                 $this->identityMap->addIdentity($model->getTable(), $hash);
             }
         }

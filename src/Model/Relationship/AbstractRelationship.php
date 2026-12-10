@@ -242,7 +242,8 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
             $relationshipName,
             $relatedEntityType,
             $relatedEntityHash,
-            $relatedEntityId
+            $relatedEntityId,
+            $this instanceof HasOneRelationship ? $this->getOwnerKey($entity) : []
         );
     }
 

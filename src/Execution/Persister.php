@@ -62,13 +62,17 @@ class Persister
             throw new InvalidArgumentException("A relationship requires complete primary keys on both records.");
         }
 
-        $managed = $this->identityMap->getState($relatedType, $relatedHash) === IdentityMap::STATE_MANAGED;
         $this->save($relatedModel, $relatedRecord, $relatedEntity);
 
-        if ($managed && $association instanceof HasOneRelationship && !$this->identityMap->hasRelatedIdentity($type, $hash, $relationship, $relatedHash)) {
-            $this->identityMap->removePreviousOwner($type, $hash, $relationship, $relatedHash);
-        }
-        $this->identityMap->addRelatedIdentity($type, $hash, $relationship, $relatedType, $relatedHash, $relatedId);
+        $this->identityMap->addRelatedIdentity(
+            $type,
+            $hash,
+            $relationship,
+            $relatedType,
+            $relatedHash,
+            $relatedId,
+            $association instanceof HasOneRelationship ? $association->getOwnerKey($record) : []
+        );
     }
 
     /**
@@ -147,6 +151,7 @@ class Persister
             throw new RuntimeException("Failed to update the record.");
         }
 
+        $this->identityMap->observeRecord($type, $hash, $record);
         if ($entity !== null) {
             $this->identityMap->setObject($type, $hash, $entity);
         }

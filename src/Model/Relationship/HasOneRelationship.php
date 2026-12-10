@@ -26,6 +26,11 @@ class HasOneRelationship extends AbstractRelationship
         return $this->relatedModel;
     }
 
+    public function getOwnerKey(array $parent): array
+    {
+        return isset($parent[$this->referencedKey]) ? [$this->foreignKey => $parent[$this->referencedKey]] : [];
+    }
+
     public function getQueryBuilder(array $entities): SelectQueryBuilderInterface
     {
         $queryBuilder = $this->createRelatedQuery($entities);

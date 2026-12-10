@@ -6,6 +6,7 @@ ADDED:
 
 BC BREAKS:
 
+- Overrides of IdentityMap::addRelatedIdentity() must accept the optional array $ownerKey parameter.
 - fetchCount() counts the result rows after grouping, DISTINCT, limit and offset. A named count column must appear in the selection.
 - Nested transactions throw LogicException. Failed begin, commit and rollback operations report an error.
 - When an insert, update or delete returns false, Worm throws `RuntimeException` and preserves the identity map.
@@ -21,6 +22,7 @@ REMOVED:
 
 FIXED:
 
+- Invalidate every owned relationship pointing to the former foreign-key value when a child is moved or reloaded.
 - Forget incoming references on deletion or eviction so an old owner cannot delete another row that reused the same primary key.
 - Keep the hydrated object when saving a record without passing a replacement object.
 - Fix `has()` filters on belongs-to and through relationships by matching each foreign key to the referenced table. Eager loading a through relationship returns the target row with its own primary key, even when the junction table also has an `id` column.

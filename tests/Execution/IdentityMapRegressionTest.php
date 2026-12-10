@@ -153,4 +153,31 @@ final class IdentityMapRegressionTest extends TestCase
         self::assertNotSame($old, $new);
         self::assertSame(IdentityMap::STATE_MANAGED, $map->getState("parents", "1."));
     }
+
+    public function testForeignKeyObservationsInvalidateOnlyTheMatchingOwnershipColumn(): void
+    {
+        $map = new IdentityMap();
+        $map->addRelatedIdentity("users", "1.", "created", "items", "7.", 7, ["creator" => 1]);
+        $map->addRelatedIdentity("users", "1.", "approved", "items", "7.", 7, ["approver" => 1]);
+        $map->addRelatedIdentity("groups", "4.", "linked", "items", "7.", 7);
+
+        $map->observeRecord("items", "7.", ["creator" => "1"]);
+        $map->observeRecord("items", "7.", ["name" => "updated"]);
+        self::assertTrue($map->hasRelatedIdentity("users", "1.", "created", "7."));
+        $map->observeRecord("items", "7.", ["creator" => null]);
+        self::assertFalse($map->hasRelatedIdentity("users", "1.", "created", "7."));
+        self::assertTrue($map->hasRelatedIdentity("users", "1.", "approved", "7."));
+        self::assertTrue($map->hasRelatedIdentity("groups", "4.", "linked", "7."));
+    }
+
+    public function testRestoringASnapshotRestoresOwnershipTracking(): void
+    {
+        $map = new IdentityMap();
+        $map->addRelatedIdentity("parents", "1.", "items", "items", "7.", 7, ["parent_id" => 1]);
+        $snapshot = clone $map;
+        $map->removeIdentity("parents", "1.");
+        $map->restore($snapshot);
+        $map->observeRecord("items", "7.", ["parent_id" => 2]);
+        self::assertSame([], $map->getRelatedIds("parents", "1.", "items"));
+    }
 }
