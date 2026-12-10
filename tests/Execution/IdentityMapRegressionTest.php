@@ -123,4 +123,34 @@ final class IdentityMapRegressionTest extends TestCase
         self::assertTrue($map->hasObject("notes", "7."));
         self::assertSame(["7." => 7], $map->getRelatedIds("parents", $hash, "notes"));
     }
+
+    public function testRemovingAnIdentityUnlinksAllIncomingReferencesOfItsType(): void
+    {
+        $map = new IdentityMap();
+        $map->addRelatedIdentity("parents", "1.", "items", "items", "7.", 7);
+        $map->addRelatedIdentity("parents", "1.", "first", "items", "7.", 7);
+        $map->addRelatedIdentity("groups", "2.", "items", "items", "7.", 7);
+        $map->addRelatedIdentity("parents", "1.", "notes", "notes", "7.", 7);
+        $map->addRelatedIdentity("parents", "1.", "items", "items", "8.", 8);
+
+        $map->removeIdentity("items", "7.");
+        self::assertSame(["8." => 8], $map->getRelatedIds("parents", "1.", "items"));
+        self::assertSame([], $map->getRelatedIds("parents", "1.", "first"));
+        self::assertSame([], $map->getRelatedIds("groups", "2.", "items"));
+        self::assertSame(["7." => 7], $map->getRelatedIds("parents", "1.", "notes"));
+    }
+
+    public function testDeletedIdentityCanBeHydratedAgainWithoutItsOldObjectOrLinks(): void
+    {
+        $map = new IdentityMap();
+        $old = new stdClass();
+        $map->addIdentity("parents", "1.", $old);
+        $map->addRelatedIdentity("parents", "1.", "notes", "notes", "7.", 7);
+        $map->setState("parents", "1.", IdentityMap::STATE_DELETED);
+        self::assertFalse($map->hasObject("parents", "1."));
+        self::assertSame([], $map->getRelatedIds("parents", "1.", "notes"));
+        $new = $map->createObjectFromHash("parents", "1.", static fn (): stdClass => new stdClass());
+        self::assertNotSame($old, $new);
+        self::assertSame(IdentityMap::STATE_MANAGED, $map->getState("parents", "1."));
+    }
 }

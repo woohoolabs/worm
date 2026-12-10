@@ -114,10 +114,9 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         foreach ($relatedIds as $relatedHash => $relatedId) {
             $relatedHash = (string) $relatedHash;
             $type = $this->getModel()->getTable();
-            $identityMap->setState($type, $relatedHash, IdentityMap::STATE_DELETED);
-            $identityMap->setObject($type, $relatedHash, null);
             $identityMap->removeRelatedIdentity($parentType, $parentHash, $relationshipName, $relatedHash);
             $this->getModel()->cascadeDelete($persister, $relatedId);
+            $identityMap->setState($type, $relatedHash, IdentityMap::STATE_DELETED);
         }
     }
 

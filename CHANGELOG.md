@@ -21,6 +21,7 @@ REMOVED:
 
 FIXED:
 
+- Forget incoming references on deletion or eviction so an old owner cannot delete another row that reused the same primary key.
 - Keep the hydrated object when saving a record without passing a replacement object.
 - Fix `has()` filters on belongs-to and through relationships by matching each foreign key to the referenced table. Eager loading a through relationship returns the target row with its own primary key, even when the junction table also has an `id` column.
 - Apply eager-loading limits and offsets separately to each parent.

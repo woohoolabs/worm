@@ -260,4 +260,17 @@ final class PersistenceTest extends TestCase
 
         self::assertSame([["id" => 1, "linked" => [["id" => 20, "parent_id" => 2]]]], $rows);
     }
+
+    public function testDeletingAndReusingAChildIdCannotDeleteTheNewOwnersRow(): void
+    {
+        $parent = $this->worm
+            ->query($this->parent)
+            ->withRelationships(["items", "first"])
+            ->fetchById(1);
+        $this->worm->delete($this->item, 10);
+        $this->worm->saveRelatedEntity($this->parent, "items", ["id" => 2], ["id" => 10, "parent_id" => 2], null);
+        $this->worm->saveRelatedEntities($this->parent, "first", $parent, [], []);
+
+        self::assertSame(2, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
+    }
 }

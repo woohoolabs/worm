@@ -169,8 +169,7 @@ class Persister
             throw new RuntimeException("Failed to delete the record.");
         }
 
-        $this->identityMap->setState($type, $hash, IdentityMap::STATE_DELETED);
-        $this->identityMap->setObject($type, $hash, null);
         $model->cascadeDelete($this, $id);
+        $this->identityMap->setState($type, $hash, IdentityMap::STATE_DELETED);
     }
 }

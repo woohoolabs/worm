@@ -108,12 +108,34 @@ class IdentityMap
     public function setState(string $type, string $hash, int $state): void
     {
         $this->identityMap[$type]["ids"][$hash] ??= [self::STATE_NEW, [], null];
+        if ($state === self::STATE_DELETED) {
+            $this->removeIdentity($type, $hash);
+            $this->identityMap[$type]["ids"][$hash] = [self::STATE_DELETED, [], null];
+
+            return;
+        }
+
         $this->identityMap[$type]["ids"][$hash][0] = $state;
     }
 
     public function removeIdentity(string $type, string $hash): void
     {
         unset($this->identityMap[$type]["ids"][$hash]);
+
+        foreach ($this->identityMap as $ownerType => $owners) {
+            foreach ($owners["rels"] ?? [] as $relationship) {
+                if ($relationship["type"] !== $type) {
+                    continue;
+                }
+
+                $key = $relationship["key"];
+                foreach ($owners["ids"] as $ownerHash => $entry) {
+                    if (isset($entry[1][$key][$hash])) {
+                        unset($this->identityMap[$ownerType]["ids"][$ownerHash][1][$key][$hash]);
+                    }
+                }
+            }
+        }
     }
 
     public function hasRelatedIdentity(string $type, string $hash, string $relationship, string $relatedHash): bool
