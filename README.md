@@ -54,6 +54,10 @@ remain in memory. Start a separate transaction after the current one finishes.
 values. To get a total for pagination, call it before applying the page limit and offset.
 The same builder can then fetch the page.
 
+A relationship's limit and offset apply to each parent. When loading several parents
+together, Worm fetches the matching rows in one query and slices each group in PHP.
+Specify an order when it matters which children are returned.
+
 ## Examples
 
 Run `make up` from the project directory and open [the example](http://localhost:8081).

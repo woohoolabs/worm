@@ -21,6 +21,7 @@ REMOVED:
 
 FIXED:
 
+- Apply eager-loading limits and offsets separately to each parent.
 - Preserve the original query when looking up, updating or deleting a record by ID or fetching the first row.
 - Restore managed identities and relationship snapshots after a successful rollback.
 - Invalidate cascaded children through the correct parent key, including composite keys.

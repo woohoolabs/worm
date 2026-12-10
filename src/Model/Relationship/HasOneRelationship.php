@@ -28,7 +28,7 @@ class HasOneRelationship extends AbstractRelationship
 
     public function getQueryBuilder(array $entities): SelectQueryBuilderInterface
     {
-        $queryBuilder = clone $this->queryBuilder;
+        $queryBuilder = $this->createRelatedQuery($entities);
 
         return $queryBuilder
             ->selectColumn("*")

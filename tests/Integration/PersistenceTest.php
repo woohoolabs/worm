@@ -218,4 +218,25 @@ final class PersistenceTest extends TestCase
         self::assertSame(1, $query->fetchCount());
         self::assertSame([["parent_id" => 1]], $query->fetchAll());
     }
+
+    public function testRelatedLimitAppliesPerParent(): void
+    {
+        $this->connection->execute("INSERT INTO items VALUES (11, 1)");
+        $rows = $this->worm
+            ->query($this->parent)
+            ->withRelationships(["first"])
+            ->orderBy("id")
+            ->fetchAll();
+        self::assertSame([["id" => 10, "parent_id" => 1]], $rows[0]["first"]);
+        self::assertSame([["id" => 20, "parent_id" => 2]], $rows[1]["first"]);
+    }
+
+    public function testFilteredRelationshipCanBeLoadedForSuccessiveParents(): void
+    {
+        $query = $this->worm
+            ->query($this->parent)
+            ->withRelationships(["filtered"]);
+        self::assertSame([10], array_column($query->fetchById(1)["filtered"], "id"));
+        self::assertSame([20], array_column($query->fetchById(2)["filtered"], "id"));
+    }
 }

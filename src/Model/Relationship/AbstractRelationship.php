@@ -11,7 +11,8 @@ use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Execution\Persister;
 use WoohooLabs\Worm\Model\ModelInterface;
 
-use function array_key_exists;
+use function array_slice;
+use function count;
 
 abstract class AbstractRelationship implements RelationshipInterface, RelationshipBuilderInterface
 {
@@ -120,6 +121,19 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         }
     }
 
+    protected function createRelatedQuery(array $parents): SelectQueryBuilder
+    {
+        $query = clone $this->queryBuilder;
+        if (count($parents) > 1) {
+            // LIMIT on the batched SELECT would apply to all parents together.
+            $query
+                ->limit(null)
+                ->offset(null);
+        }
+
+        return $query;
+    }
+
     protected function getWhereCondition(
         array $entities,
         string $entityKey,
@@ -128,13 +142,9 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
     ): ConditionBuilderInterface {
         $values = [];
         foreach ($entities as $entity) {
-            if (array_key_exists($entityKey, $entity)) {
+            if (isset($entity[$entityKey])) {
                 $values[] = $entity[$entityKey];
             }
-        }
-
-        if ($values === []) {
-            $values[] = null;
         }
 
         return ConditionBuilder::create()
@@ -149,7 +159,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         string $field,
         IdentityMap $identityMap
     ): array {
-        $relatedEntityMap = $this->getEntityMapForOne($relatedEntities, $foreignKey);
+        $relatedEntityMap = $this->groupRelatedRows($relatedEntities, $foreignKey, count($entities) > 1);
 
         foreach ($entities as $key => $entity) {
             // Check if the entity has related entities
@@ -157,7 +167,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
                 continue;
             }
 
-            $relatedEntity = $relatedEntityMap[$entity[$field]];
+            $relatedEntity = $relatedEntityMap[$entity[$field]][0];
 
             // Add the related entity to the entity
             $entities[$key][$relationshipName] = $relatedEntity;
@@ -177,7 +187,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         string $field,
         IdentityMap $identityMap
     ): array {
-        $relatedEntityMap = $this->getEntityMapForMany($relatedEntities, $foreignKey);
+        $relatedEntityMap = $this->groupRelatedRows($relatedEntities, $foreignKey, count($entities) > 1);
 
         foreach ($entities as $key => $entity) {
             // Check if the entity has related entities
@@ -236,31 +246,31 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         );
     }
 
-    private function getEntityMapForOne(array $entities, string $field): array
+    private function groupRelatedRows(array $rows, string $field, bool $batched): array
     {
-        $entityMap = [];
-        foreach ($entities as $entity) {
-            if (isset($entity[$field]) === false) {
+        $groups = [];
+        foreach ($rows as $row) {
+            if (!isset($row[$field])) {
                 continue;
             }
 
-            $entityMap[$entity[$field]] = $entity;
+            $key = $row[$field];
+            $groups[$key][] = $row;
         }
 
-        return $entityMap;
-    }
-
-    private function getEntityMapForMany(array $entities, string $field): array
-    {
-        $entityMap = [];
-        foreach ($entities as $entity) {
-            if (isset($entity[$field]) === false) {
-                continue;
+        $offset = $this->queryBuilder->getOffset() ?? 0;
+        $limit = $this->queryBuilder->getLimit();
+        if ($batched && ($offset !== 0 || $limit !== null)) {
+            foreach ($groups as $key => $group) {
+                $window = array_slice($group, $offset, $limit);
+                if ($window === []) {
+                    unset($groups[$key]);
+                } else {
+                    $groups[$key] = $window;
+                }
             }
-
-            $entityMap[$entity[$field]][] = $entity;
         }
 
-        return $entityMap;
+        return $groups;
     }
 }
