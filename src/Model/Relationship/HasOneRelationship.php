@@ -8,10 +8,10 @@ use InvalidArgumentException;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Worm\Execution\IdentityMap;
+use WoohooLabs\Worm\Model\KeyValue;
 use WoohooLabs\Worm\Model\ModelInterface;
 
 use function array_key_exists;
-use function is_int;
 
 class HasOneRelationship extends AbstractRelationship
 {
@@ -43,8 +43,7 @@ class HasOneRelationship extends AbstractRelationship
         }
 
         if (array_key_exists($this->foreignKey, $child)) {
-            $foreignKey = $child[$this->foreignKey];
-            if ((is_int($foreignKey) ? (string) $foreignKey : $foreignKey) !== (is_int($key) ? (string) $key : $key)) {
+            if (KeyValue::normalize($child[$this->foreignKey]) !== KeyValue::normalize($key)) {
                 throw new InvalidArgumentException("The child foreign key " . $this->foreignKey . " does not match the parent.");
             }
         }

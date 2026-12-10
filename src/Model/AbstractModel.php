@@ -24,7 +24,6 @@ use function count;
 use function get_object_vars;
 use function is_array;
 use function is_callable;
-use function is_scalar;
 use function strlen;
 
 abstract class AbstractModel implements ModelInterface
@@ -106,7 +105,9 @@ abstract class AbstractModel implements ModelInterface
         if (count($keys) === 1) {
             $value = is_array($id) ? ($id[$keys[0]] ?? null) : $id;
 
-            return is_scalar($value) ? $value . "." : "";
+            $part = KeyValue::normalize($value);
+
+            return $part === null ? "" : $part . ".";
         }
         if (!is_array($id)) {
             return "";
@@ -114,11 +115,11 @@ abstract class AbstractModel implements ModelInterface
 
         $hash = "";
         foreach ($keys as $key) {
-            if (!isset($id[$key]) || !is_scalar($id[$key])) {
+            $part = KeyValue::normalize($id[$key] ?? null);
+            if ($part === null) {
                 return "";
             }
 
-            $part = (string) $id[$key];
             $hash .= strlen($part) . ":" . $part;
         }
 

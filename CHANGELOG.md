@@ -6,6 +6,7 @@ ADDED:
 
 BC BREAKS:
 
+- Boolean primary keys use 0 and 1 in identity hashes. Finite float keys use the same precision as Larva binding them to SQL.
 - Worm::saveRelatedEntities() uses the current Worm transaction or opens one for the collection. Open surrounding transactions through Worm.
 - Saving an owned child uses the referenced key from the parent and rejects an explicitly conflicting child foreign key.
 - Replace collections only for owned records. Save junction rows through their own model. Through relationships preserve shared targets when a parent is deleted.

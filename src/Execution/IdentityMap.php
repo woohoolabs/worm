@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Execution;
 
+use WoohooLabs\Worm\Model\KeyValue;
 use WoohooLabs\Worm\Model\ModelInterface;
 
 use function array_key_exists;
 use function count;
-use function is_int;
 
 /**
  * @phpstan-type RelatedIds array<array-key, mixed>
@@ -231,10 +231,7 @@ class IdentityMap
     {
         foreach ($ownerKey as $column => $previous) {
             if (array_key_exists($column, $record)) {
-                $current = $record[$column];
-                $current = is_int($current) ? (string) $current : $current;
-                $previous = is_int($previous) ? (string) $previous : $previous;
-                if ($current !== $previous) {
+                if (KeyValue::normalize($record[$column]) !== KeyValue::normalize($previous)) {
                     return true;
                 }
             }
