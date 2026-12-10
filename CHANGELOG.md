@@ -6,6 +6,7 @@ ADDED:
 
 BC BREAKS:
 
+- Replace collections only for owned records. Save junction rows through their own model. Through relationships preserve shared targets when a parent is deleted.
 - Overrides of IdentityMap::addRelatedIdentity() must accept the optional array $ownerKey parameter.
 - fetchCount() counts the result rows after grouping, DISTINCT, limit and offset. A named count column must appear in the selection.
 - Nested transactions throw LogicException. Failed begin, commit and rollback operations report an error.

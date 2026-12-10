@@ -7,6 +7,7 @@ namespace WoohooLabs\Worm\Model\Relationship;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Worm\Execution\IdentityMap;
+use WoohooLabs\Worm\Execution\Persister;
 use WoohooLabs\Worm\Model\ModelInterface;
 
 class HasManyThroughRelationship extends AbstractRelationship
@@ -58,6 +59,11 @@ class HasManyThroughRelationship extends AbstractRelationship
                     $this->foreignKey1
                 )
             );
+    }
+
+    public function cascadeDelete(Persister $persister, string $relationshipName, mixed $parentId): void
+    {
+        // Deleting an owner can cascade to its junction rows. The target rows belong to their own table.
     }
 
     public function connectToParent(SelectQueryBuilderInterface $selectQueryBuilder): void

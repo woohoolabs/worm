@@ -52,8 +52,11 @@ final class RecordModel extends AbstractModel
                 ->orderBy("id")
                 ->limit(1)
                 ->toRelationship(),
+            "reference" => fn (): RelationshipInterface => $this
+                ->belongsToOne(new self("items"), "item_id", "id")
+                ->toRelationship(),
             "linked" => fn (): RelationshipInterface => $this
-                ->hasManyThrough("id", new self("links"), "owner", "item", new self("items"), "id")
+                ->hasManyThrough("id", new self("links"), "owner", "item", new self("items"), "id", true)
                 ->toRelationship(),
         ];
     }

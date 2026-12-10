@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Execution;
 
 use InvalidArgumentException;
+use LogicException;
 use RuntimeException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilder;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
 use WoohooLabs\Larva\Query\Update\UpdateQueryBuilder;
 use WoohooLabs\Worm\Model\ModelInterface;
+use WoohooLabs\Worm\Model\Relationship\BelongsToOneRelationship;
+use WoohooLabs\Worm\Model\Relationship\HasManyThroughRelationship;
 use WoohooLabs\Worm\Model\Relationship\HasOneRelationship;
 
 use function array_diff_key;
@@ -53,6 +56,9 @@ class Persister
         $hash = $model->getHash($record);
 
         $association = $model->getRelationship($relationship);
+        if ($association instanceof HasManyThroughRelationship) {
+            throw new LogicException("Save junction records through the junction model.");
+        }
         $relatedModel = $association->getModel();
         $relatedType = $relatedModel->getTable();
         $relatedHash = $relatedModel->getHash($relatedRecord);
@@ -85,7 +91,11 @@ class Persister
         array $relatedRecords,
         array $relatedObjects
     ): void {
-        $relatedModel = $model->getRelationship($relationship)->getModel();
+        $association = $model->getRelationship($relationship);
+        if ($association instanceof HasManyThroughRelationship || $association instanceof BelongsToOneRelationship) {
+            throw new LogicException("A shared relationship cannot own the records removed from a collection.");
+        }
+        $relatedModel = $association->getModel();
 
         $relatedIds = [];
         foreach ($relatedRecords as $key => $relatedRecord) {

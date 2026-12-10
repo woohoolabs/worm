@@ -61,6 +61,11 @@ Specify an order when it matters which children are returned.
 A record-only save preserves the hydrated instance. Pass an object to `save()`
 to register that instance, for example when replacing an immutable entity.
 
+Use `saveRelatedEntities()` for owned child collections. For a belongs-to
+relationship, update the foreign key on the parent. For a through relationship,
+insert or delete the link using the junction model. This also lets you supply
+required columns on the junction row.
+
 ## Examples
 
 Run `make up` from the project directory and open [the example](http://localhost:8081).
