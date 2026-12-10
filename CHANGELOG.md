@@ -17,6 +17,7 @@ REMOVED:
 
 FIXED:
 
+- Keep separate snapshots for each named relationship, including when two target tables contain the same ID.
 - Distinguish composite IDs containing separators and keep rows with incomplete primary keys out of the identity map.
 - Reuse the first hydrated object when a query has already registered its primary key.
 - Skip rows with missing or null keys when matching to-one and to-many relationships.

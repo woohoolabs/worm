@@ -179,7 +179,7 @@ class IdentityMap
 
     private function setRelationship(string $type, string $relationship, string $relatedType): int
     {
-        $key = count($this->identityMap[$type]["rels"][$relationship] ?? []);
+        $key = count($this->identityMap[$type]["rels"] ?? []);
 
         $this->identityMap[$type]["rels"][$relationship] = [
             "key" => $key,

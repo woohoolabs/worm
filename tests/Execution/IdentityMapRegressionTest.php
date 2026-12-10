@@ -50,4 +50,16 @@ final class IdentityMapRegressionTest extends TestCase
         self::assertTrue($map->hasObject("parents", "1."));
         self::assertSame([], $map->getRelatedIds("parents", "1.", "items"));
     }
+
+    public function testIndependentRelationshipsWithOverlappingIds(): void
+    {
+        $map = new IdentityMap();
+        $map->addRelatedIdentity("parent", "1.", "items", "item", "7.", 7);
+        $map->addRelatedIdentity("parent", "1.", "notes", "note", "7.", 7);
+        $map->addRelatedIdentity("parent", "1.", "notes", "note", "8.", 8);
+        $map->removeRelatedIdentity("parent", "1.", "items", "7.");
+
+        self::assertSame([], $map->getRelatedIds("parent", "1.", "items"));
+        self::assertSame(["7." => 7, "8." => 8], $map->getRelatedIds("parent", "1.", "notes"));
+    }
 }
