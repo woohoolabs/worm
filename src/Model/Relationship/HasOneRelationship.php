@@ -11,21 +11,14 @@ use WoohooLabs\Worm\Model\ModelInterface;
 
 class HasOneRelationship extends AbstractRelationship
 {
-    protected ModelInterface $relatedModel;
-    protected string $foreignKey;
-    protected string $referencedKey;
-
     public function __construct(
         ModelInterface $parentModel,
-        ModelInterface $relatedModel,
-        string $foreignKey,
-        string $referencedKey,
+        protected readonly ModelInterface $relatedModel,
+        protected readonly string $foreignKey,
+        protected readonly string $referencedKey,
         bool $isCascadedDelete = false
     ) {
         parent::__construct($parentModel, $isCascadedDelete);
-        $this->relatedModel = $relatedModel;
-        $this->foreignKey = $foreignKey;
-        $this->referencedKey = $referencedKey;
     }
 
     public function getModel(): ModelInterface

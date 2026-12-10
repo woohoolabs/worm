@@ -32,8 +32,5 @@ interface RelationshipInterface
         array $parentEntity
     ): void;
 
-    /**
-     * @param mixed $parentId
-     */
-    public function cascadeDelete(Persister $persister, string $relationshipName, $parentId): void;
+    public function cascadeDelete(Persister $persister, string $relationshipName, mixed $parentId): void;
 }

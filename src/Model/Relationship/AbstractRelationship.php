@@ -15,13 +15,13 @@ use function array_key_exists;
 
 abstract class AbstractRelationship implements RelationshipInterface, RelationshipBuilderInterface
 {
-    protected ModelInterface $parentModel;
-    protected bool $cascadedDelete;
-    protected SelectQueryBuilder $queryBuilder;
+    protected readonly bool $cascadedDelete;
+    protected readonly SelectQueryBuilder $queryBuilder;
 
-    public function __construct(ModelInterface $parentModel, bool $isCascadedDelete)
-    {
-        $this->parentModel = $parentModel;
+    public function __construct(
+        protected readonly ModelInterface $parentModel,
+        bool $isCascadedDelete
+    ) {
         $this->cascadedDelete = $isCascadedDelete;
         $this->queryBuilder = new SelectQueryBuilder();
     }
@@ -99,10 +99,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this->parentModel;
     }
 
-    /**
-     * @param mixed $parentId
-     */
-    public function cascadeDelete(Persister $persister, string $relationshipName, $parentId): void
+    public function cascadeDelete(Persister $persister, string $relationshipName, mixed $parentId): void
     {
         if ($this->cascadedDelete === false) {
             return;

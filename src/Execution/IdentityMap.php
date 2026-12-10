@@ -11,9 +11,9 @@ use function count;
 
 class IdentityMap
 {
-    public const STATE_NEW = 0;
-    public const STATE_MANAGED = 1;
-    public const STATE_DELETED = 2;
+    public const int STATE_NEW = 0;
+    public const int STATE_MANAGED = 1;
+    public const int STATE_DELETED = 2;
     private array $identityMap = [];
 
     public function __construct()
@@ -66,27 +66,20 @@ class IdentityMap
         return isset($this->identityMap[$type]["ids"][$hash][2]);
     }
 
-    /**
-     * @return object|null
-     */
-    public function getObject(string $type, string $hash)
+    public function getObject(string $type, string $hash): mixed
     {
         return $this->identityMap[$type]["ids"][$hash][2] ?? null;
     }
 
-    /**
-     * @param object|null $object
-     * @return object|null
-     */
-    public function setObject(string $type, string $hash, $object)
+    public function setObject(string $type, string $hash, ?object $object): ?object
     {
         return $this->identityMap[$type]["ids"][$hash][2] = $object;
     }
 
     /**
-     * @return mixed
+     * @param callable(): mixed $factory
      */
-    public function createObject(ModelInterface $model, array $entity, callable $factory)
+    public function createObject(ModelInterface $model, array $entity, callable $factory): mixed
     {
         $type = $model->getTable();
         $hash = $model->getHash($entity);
@@ -99,9 +92,9 @@ class IdentityMap
     }
 
     /**
-     * @return mixed
+     * @param callable(): mixed $factory
      */
-    public function createObjectFromHash(string $type, string $hash, callable $factory)
+    public function createObjectFromHash(string $type, string $hash, callable $factory): mixed
     {
         $object = $this->getObject($type, $hash);
         if ($object !== null) {
@@ -119,10 +112,7 @@ class IdentityMap
         return isset($this->identityMap[$type]["ids"][$hash]);
     }
 
-    /**
-     * @param mixed $object
-     */
-    public function addIdentity(string $type, string $hash, $object = null): void
+    public function addIdentity(string $type, string $hash, mixed $object = null): void
     {
         if ($this->getState($type, $hash) === self::STATE_MANAGED) {
             return;
@@ -167,16 +157,13 @@ class IdentityMap
         return $this->identityMap[$type]["ids"][$hash][1][$relationshipKey] ?? [];
     }
 
-    /**
-     * @param mixed $relatedId
-     */
     public function addRelatedIdentity(
         string $type,
         string $hash,
         string $relationship,
         string $relatedType,
         string $relatedHash,
-        $relatedId
+        mixed $relatedId
     ): void {
         $this->addIdentity($type, $hash);
 

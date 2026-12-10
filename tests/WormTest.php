@@ -12,10 +12,7 @@ use WoohooLabs\Worm\Worm;
 
 class WormTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function query(): void
+    public function testQuery(): void
     {
         $worm = $this->createWorm();
 
@@ -24,10 +21,7 @@ class WormTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
-    /**
-     * @test
-     */
-    public function queryDelete(): void
+    public function testQueryDelete(): void
     {
         $worm = $this->createWorm();
 
@@ -36,10 +30,7 @@ class WormTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
-    /**
-     * @test
-     */
-    public function queryInsert(): void
+    public function testQueryInsert(): void
     {
         $worm = $this->createWorm();
 
@@ -48,10 +39,7 @@ class WormTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
-    /**
-     * @test
-     */
-    public function queryTruncate(): void
+    public function testQueryTruncate(): void
     {
         $worm = $this->createWorm();
 
@@ -60,10 +48,7 @@ class WormTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
-    /**
-     * @test
-     */
-    public function queryUpdate(): void
+    public function testQueryUpdate(): void
     {
         $worm = $this->createWorm();
 
@@ -72,10 +57,7 @@ class WormTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
-    /**
-     * @test
-     */
-    public function getConnection(): void
+    public function testGetConnection(): void
     {
         $worm = $this->createWorm();
 
@@ -84,10 +66,7 @@ class WormTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
-    /**
-     * @test
-     */
-    public function getIdentityMap(): void
+    public function testGetIdentityMap(): void
     {
         $worm = $this->createWorm();
 

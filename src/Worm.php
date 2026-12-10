@@ -18,13 +18,13 @@ use WoohooLabs\Worm\Query\UpdateQueryBuilder;
 
 class Worm
 {
-    private ConnectionInterface $connection;
-    private QueryExecutor $queryExecutor;
-    private Persister $persister;
+    private readonly QueryExecutor $queryExecutor;
+    private readonly Persister $persister;
 
-    public function __construct(ConnectionInterface $connection, IdentityMap $identityMap)
-    {
-        $this->connection = $connection;
+    public function __construct(
+        private readonly ConnectionInterface $connection,
+        IdentityMap $identityMap
+    ) {
         $this->queryExecutor = new QueryExecutor($connection, $identityMap);
         $this->persister = new Persister($connection, $identityMap);
     }
@@ -55,6 +55,7 @@ class Worm
     }
 
     /**
+     * @param callable(): mixed $callback
      * @throws Throwable
      */
     public function transaction(callable $callback): void
@@ -85,23 +86,17 @@ class Worm
         $this->connection->rollback();
     }
 
-    /**
-     * @param object|null $entity
-     */
-    public function save(ModelInterface $model, array $record, $entity): void
+    public function save(ModelInterface $model, array $record, ?object $entity): void
     {
         $this->persister->save($model, $record, $entity);
     }
 
-    /**
-     * @param object|null $relatedEntity
-     */
     public function saveRelatedEntity(
         ModelInterface $model,
         string $relationship,
         array $record,
         array $relatedRecord,
-        $relatedEntity
+        ?object $relatedEntity
     ): void {
         $this->persister->saveRelatedEntity($model, $relationship, $record, $relatedRecord, $relatedEntity);
     }
@@ -119,10 +114,7 @@ class Worm
         $this->persister->saveRelatedEntities($model, $relationship, $record, $relatedRecord, $relatedEntities);
     }
 
-    /**
-     * @param mixed $id
-     */
-    public function delete(ModelInterface $model, $id): void
+    public function delete(ModelInterface $model, mixed $id): void
     {
         $this->persister->delete($model, $id);
     }

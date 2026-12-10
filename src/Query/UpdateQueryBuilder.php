@@ -11,14 +11,12 @@ use WoohooLabs\Worm\Model\ModelInterface;
 
 class UpdateQueryBuilder
 {
-    private ModelInterface $model;
-    private QueryExecutor $queryExecutor;
     private LarvaUpdateQueryBuilder $queryBuilder;
 
-    public function __construct(ModelInterface $model, QueryExecutor $executor)
-    {
-        $this->model = $model;
-        $this->queryExecutor = $executor;
+    public function __construct(
+        private readonly ModelInterface $model,
+        private readonly QueryExecutor $executor
+    ) {
         $this->queryBuilder = new LarvaUpdateQueryBuilder();
         $this->queryBuilder->table($model->getTable());
     }
@@ -51,31 +49,28 @@ class UpdateQueryBuilder
 
     public function execute(): bool
     {
-        return $this->queryExecutor->update($this->queryBuilder);
+        return $this->executor->update($this->queryBuilder);
     }
 
-    /**
-     * @param mixed $id
-     */
-    public function executeById($id): bool
+    public function executeById(mixed $id): bool
     {
         $this->queryBuilder
             ->addWhereGroup($this->model->createConditionBuilder($id));
 
-        return $this->queryExecutor->update($this->queryBuilder);
+        return $this->executor->update($this->queryBuilder);
     }
 
     public function getSql(): string
     {
-        return $this->queryExecutor->getSql($this->queryBuilder);
+        return $this->executor->getSql($this->queryBuilder);
     }
 
     public function getParams(): array
     {
-        return $this->queryExecutor->getParams($this->queryBuilder);
+        return $this->executor->getParams($this->queryBuilder);
     }
 
-    public function __clone()
+    public function __clone(): void
     {
         $this->queryBuilder = clone $this->queryBuilder;
     }

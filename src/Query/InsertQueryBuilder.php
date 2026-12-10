@@ -16,12 +16,12 @@ use function array_values;
 
 class InsertQueryBuilder
 {
-    private QueryExecutor $queryExecutor;
     private LarvaInsertQueryBuilder $queryBuilder;
 
-    public function __construct(ModelInterface $model, QueryExecutor $executor)
-    {
-        $this->queryExecutor = $executor;
+    public function __construct(
+        ModelInterface $model,
+        private readonly QueryExecutor $executor
+    ) {
         $this->queryBuilder = new LarvaInsertQueryBuilder();
         $this->queryBuilder->into($model->getTable());
     }
@@ -70,20 +70,20 @@ class InsertQueryBuilder
 
     public function execute(): bool
     {
-        return $this->queryExecutor->insert($this->queryBuilder);
+        return $this->executor->insert($this->queryBuilder);
     }
 
     public function getSql(): string
     {
-        return $this->queryExecutor->getSql($this->queryBuilder);
+        return $this->executor->getSql($this->queryBuilder);
     }
 
     public function getParams(): array
     {
-        return $this->queryExecutor->getParams($this->queryBuilder);
+        return $this->executor->getParams($this->queryBuilder);
     }
 
-    public function __clone()
+    public function __clone(): void
     {
         $this->queryBuilder = clone $this->queryBuilder;
     }

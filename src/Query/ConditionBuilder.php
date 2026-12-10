@@ -13,7 +13,6 @@ use WoohooLabs\Worm\Model\ModelInterface;
 
 class ConditionBuilder
 {
-    private ?ModelInterface $model;
     private LarvaConditionBuilder $conditionBuilder;
 
     public static function create(?ModelInterface $model = null): ConditionBuilder
@@ -21,19 +20,16 @@ class ConditionBuilder
         return new ConditionBuilder($model);
     }
 
-    public function __construct(?ModelInterface $model = null)
-    {
-        $this->model = $model;
+    public function __construct(
+        private readonly ?ModelInterface $model = null
+    ) {
         $this->conditionBuilder = new LarvaConditionBuilder();
     }
 
-    /**
-     * @param mixed $value
-     */
     public function columnToValue(
         string $column,
         string $operator,
-        $value,
+        mixed $value,
         string $columnPrefix = ""
     ): ConditionBuilder {
         $this->conditionBuilder->columnToValue($column, $operator, $value, $columnPrefix);
@@ -76,20 +72,14 @@ class ConditionBuilder
         return $this;
     }
 
-    /**
-     * @param mixed $value
-     */
-    public function is(string $column, $value, string $columnPrefix = ""): ConditionBuilder
+    public function is(string $column, mixed $value, string $columnPrefix = ""): ConditionBuilder
     {
         $this->conditionBuilder->is($column, $value, $columnPrefix);
 
         return $this;
     }
 
-    /**
-     * @param mixed $value
-     */
-    public function isNot(string $column, $value, string $columnPrefix = ""): ConditionBuilder
+    public function isNot(string $column, mixed $value, string $columnPrefix = ""): ConditionBuilder
     {
         $this->conditionBuilder->isNot($column, $value, $columnPrefix);
 
@@ -250,7 +240,7 @@ class ConditionBuilder
         return $this->conditionBuilder;
     }
 
-    public function __clone()
+    public function __clone(): void
     {
         $this->conditionBuilder = clone $this->conditionBuilder;
     }

@@ -11,15 +11,13 @@ use WoohooLabs\Worm\Model\ModelInterface;
 
 class SelectQueryBuilder
 {
-    private ModelInterface $model;
-    private QueryExecutor $queryExecutor;
     private LarvaSelectQueryBuilder $queryBuilder;
     private array $relationships = [];
 
-    public function __construct(ModelInterface $model, QueryExecutor $executor)
-    {
-        $this->model = $model;
-        $this->queryExecutor = $executor;
+    public function __construct(
+        private readonly ModelInterface $model,
+        private readonly QueryExecutor $executor
+    ) {
         $this->queryBuilder = new LarvaSelectQueryBuilder();
         $this->queryBuilder->from($model->getTable());
     }
@@ -162,53 +160,47 @@ class SelectQueryBuilder
         return $this->queryBuilder;
     }
 
-    /**
-     * @param mixed $id
-     */
-    public function fetchById($id): array
+    public function fetchById(mixed $id): array
     {
         $this->queryBuilder
             ->addWhereGroup($this->model->createConditionBuilder($id))
             ->limit(1);
 
-        return $this->queryExecutor->fetchOne($this->model, $this->queryBuilder, $this->relationships);
+        return $this->executor->fetchOne($this->model, $this->queryBuilder, $this->relationships);
     }
 
     public function fetchFirst(): array
     {
         $this->queryBuilder->limit(1);
 
-        return $this->queryExecutor->fetchOne($this->model, $this->queryBuilder, $this->relationships);
+        return $this->executor->fetchOne($this->model, $this->queryBuilder, $this->relationships);
     }
 
     public function fetchAll(): array
     {
-        return $this->queryExecutor->fetchAll($this->model, $this->queryBuilder, $this->relationships);
+        return $this->executor->fetchAll($this->model, $this->queryBuilder, $this->relationships);
     }
 
-    /**
-     * @return mixed
-     */
-    public function fetchColumn()
+    public function fetchColumn(): mixed
     {
-        return $this->queryExecutor->fetchColumn($this->queryBuilder);
+        return $this->executor->fetchColumn($this->queryBuilder);
     }
 
     public function fetchCount(string $column = "*"): int
     {
         $this->queryBuilder->selectCount($column);
 
-        return (int) $this->queryExecutor->fetchColumn($this->queryBuilder);
+        return (int) $this->executor->fetchColumn($this->queryBuilder);
     }
 
     public function getSql(): string
     {
-        return $this->queryExecutor->getSql($this->queryBuilder);
+        return $this->executor->getSql($this->queryBuilder);
     }
 
     public function getParams(): array
     {
-        return $this->queryExecutor->getParams($this->queryBuilder);
+        return $this->executor->getParams($this->queryBuilder);
     }
 
     private function getModelRelationships(ModelInterface $model): array
@@ -228,7 +220,7 @@ class SelectQueryBuilder
         return $result;
     }
 
-    public function __clone()
+    public function __clone(): void
     {
         $this->queryBuilder = clone $this->queryBuilder;
     }

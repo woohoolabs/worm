@@ -29,27 +29,15 @@ interface ModelInterface
      */
     public function getRelationship(string $name): RelationshipInterface;
 
-    /**
-     * @return mixed|mixed[]|null
-     */
-    public function getId(array $record);
+    public function getId(array $record): mixed;
 
     public function getHash(array $record): string;
 
-    /**
-     * @param mixed $id
-     */
-    public function getHashFromId($id): string;
+    public function getHashFromId(mixed $id): string;
 
-    /**
-     * @param mixed $id
-     */
-    public function createConditionBuilder($id): ConditionBuilderInterface;
+    public function createConditionBuilder(mixed $id): ConditionBuilderInterface;
 
     public function addRelationshipsToIdentityMap(IdentityMap $identityMap, array $entity): void;
 
-    /**
-     * @param mixed $id
-     */
-    public function cascadeDelete(Persister $persister, $id): void;
+    public function cascadeDelete(Persister $persister, mixed $id): void;
 }

@@ -11,12 +11,12 @@ use WoohooLabs\Worm\Model\ModelInterface;
 
 class TruncateQueryBuilder
 {
-    private QueryExecutor $queryExecutor;
     private LarvaTruncateQueryBuilder $queryBuilder;
 
-    public function __construct(ModelInterface $model, QueryExecutor $executor)
-    {
-        $this->queryExecutor = $executor;
+    public function __construct(
+        ModelInterface $model,
+        private readonly QueryExecutor $executor
+    ) {
         $this->queryBuilder = new LarvaTruncateQueryBuilder();
         $this->queryBuilder->table($model->getTable());
     }
@@ -28,20 +28,20 @@ class TruncateQueryBuilder
 
     public function execute(): bool
     {
-        return $this->queryExecutor->truncate($this->queryBuilder);
+        return $this->executor->truncate($this->queryBuilder);
     }
 
     public function getSql(): string
     {
-        return $this->queryExecutor->getSql($this->queryBuilder);
+        return $this->executor->getSql($this->queryBuilder);
     }
 
     public function getParams(): array
     {
-        return $this->queryExecutor->getParams($this->queryBuilder);
+        return $this->executor->getParams($this->queryBuilder);
     }
 
-    public function __clone()
+    public function __clone(): void
     {
         $this->queryBuilder = clone $this->queryBuilder;
     }

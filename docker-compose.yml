@@ -1,9 +1,8 @@
-version: '2'
-
 services:
     worm-php:
-        image: woohoolabs/php-cli:7.4
+        image: woohoolabs/php-cli:8.6
         container_name: worm-php
         volumes:
             - .:/code
-        command: /bin/sh -c "cd /code; php vendor/bin/phpunit"
+        working_dir: /code
+        command: php vendor/bin/phpunit

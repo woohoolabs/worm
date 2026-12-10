@@ -27,11 +27,11 @@ use function reset;
 
 abstract class AbstractModel implements ModelInterface
 {
-    /** @var array<string, RelationshipInterface|callable<RelationshipInterface>> */
-    private array $relationships;
+    /** @var array<string, RelationshipInterface|callable(): RelationshipInterface> */
+    private array $relationships = [];
 
     /**
-     * @return array<string, callable<RelationshipInterface>>
+     * @return array<string, callable(): RelationshipInterface>
      */
     abstract protected function getRelationships(): array;
 
@@ -71,10 +71,7 @@ abstract class AbstractModel implements ModelInterface
         return $this->relationships[$name];
     }
 
-    /**
-     * @return mixed|mixed[]|null
-     */
-    public function getId(array $record)
+    public function getId(array $record): mixed
     {
         $primaryKeys = $this->getPrimaryKeys();
 
@@ -106,10 +103,7 @@ abstract class AbstractModel implements ModelInterface
         return $id;
     }
 
-    /**
-     * @param mixed $id
-     */
-    public function getHashFromId($id): string
+    public function getHashFromId(mixed $id): string
     {
         if (is_array($id)) {
             return $this->getHash($id);
@@ -118,14 +112,11 @@ abstract class AbstractModel implements ModelInterface
         return $id . ".";
     }
 
-    /**
-     * @param mixed $id
-     */
-    public function createConditionBuilder($id): ConditionBuilderInterface
+    public function createConditionBuilder(mixed $id): ConditionBuilderInterface
     {
         $primaryKeys = $this->getPrimaryKeys();
 
-        if (is_array($id) === false) {
+        if (is_array($id) === false && $primaryKeys !== []) {
             $id = [reset($primaryKeys) => $id];
         }
 
@@ -153,10 +144,7 @@ abstract class AbstractModel implements ModelInterface
         }
     }
 
-    /**
-     * @param mixed $id
-     */
-    public function cascadeDelete(Persister $persister, $id): void
+    public function cascadeDelete(Persister $persister, mixed $id): void
     {
         foreach ($this->getRelationshipNames() as $relationshipName) {
             $relationship = $this->getRelationship($relationshipName);

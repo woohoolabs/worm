@@ -34,7 +34,7 @@ class DummyModel implements ModelInterface
         return new HasOneRelationship(new DummyModel(), new DummyModel(), "", "");
     }
 
-    public function getId(array $record)
+    public function getId(array $record): mixed
     {
         return "";
     }
@@ -44,12 +44,12 @@ class DummyModel implements ModelInterface
         return "";
     }
 
-    public function getHashFromId($id): string
+    public function getHashFromId(mixed $id): string
     {
         return "";
     }
 
-    public function createConditionBuilder($id): ConditionBuilderInterface
+    public function createConditionBuilder(mixed $id): ConditionBuilderInterface
     {
         return new ConditionBuilder();
     }
@@ -58,7 +58,7 @@ class DummyModel implements ModelInterface
     {
     }
 
-    public function cascadeDelete(Persister $persister, $id): void
+    public function cascadeDelete(Persister $persister, mixed $id): void
     {
     }
 }

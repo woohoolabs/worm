@@ -11,30 +11,17 @@ use WoohooLabs\Worm\Model\ModelInterface;
 
 class HasManyThroughRelationship extends AbstractRelationship
 {
-    private string $referencedKey1;
-    private ModelInterface $junctionModel;
-    private string $foreignKey1;
-    private string $foreignKey2;
-    private ModelInterface $relatedModel;
-    private string $referencedKey2;
-
     public function __construct(
         ModelInterface $parentModel,
-        string $referencedKey1,
-        ModelInterface $junctionModel,
-        string $foreignKey1,
-        string $foreignKey2,
-        ModelInterface $relatedModel,
-        string $referencedKey2,
+        private readonly string $referencedKey1,
+        private readonly ModelInterface $junctionModel,
+        private readonly string $foreignKey1,
+        private readonly string $foreignKey2,
+        private readonly ModelInterface $relatedModel,
+        private readonly string $referencedKey2,
         bool $isCascadedDelete = false
     ) {
         parent::__construct($parentModel, $isCascadedDelete);
-        $this->referencedKey1 = $referencedKey1;
-        $this->junctionModel = $junctionModel;
-        $this->foreignKey1 = $foreignKey1;
-        $this->foreignKey2 = $foreignKey2;
-        $this->relatedModel = $relatedModel;
-        $this->referencedKey2 = $referencedKey2;
     }
 
     public function getModel(): ModelInterface

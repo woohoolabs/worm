@@ -20,7 +20,7 @@ class DummyConnection implements ConnectionInterface
         return [];
     }
 
-    public function fetchColumn(string $sql, array $params = [])
+    public function fetchColumn(string $sql, array $params = []): mixed
     {
         return null;
     }

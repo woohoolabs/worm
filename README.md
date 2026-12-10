@@ -28,7 +28,7 @@
 
 ## Install
 
-The steps of this process are quite straightforward. The only thing you need is [Composer](https://getcomposer.org).
+Worm requires PHP 8.4 or later and [Composer](https://getcomposer.org).
 
 #### Add Worm to your composer.json:
 
@@ -63,10 +63,10 @@ Please see [CHANGELOG](CHANGELOG.md) for more information what has changed recen
 Worm has a PHPUnit test suite. To run the tests, run the following command from the project folder:
 
 ``` bash
-$ phpunit
+$ vendor/bin/phpunit
 ```
 
-Additionally, you may run `docker-compose up` or `make test` to execute the tests.
+Additionally, you may run `docker compose up` or `make test` to execute the tests.
 
 ## Contributing
 

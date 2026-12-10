@@ -16,19 +16,13 @@ use function array_values;
 
 class Persister
 {
-    private ConnectionInterface $connection;
-    private IdentityMap $identityMap;
-
-    public function __construct(ConnectionInterface $connection, IdentityMap $identityMap)
-    {
-        $this->connection = $connection;
-        $this->identityMap = $identityMap;
+    public function __construct(
+        private readonly ConnectionInterface $connection,
+        private readonly IdentityMap $identityMap
+    ) {
     }
 
-    /**
-     * @param object|null $entity
-     */
-    public function save(ModelInterface $model, array $record, $entity): void
+    public function save(ModelInterface $model, array $record, ?object $entity): void
     {
         $type = $model->getTable();
         $hash = $model->getHash($record);
@@ -40,23 +34,17 @@ class Persister
         }
     }
 
-    /**
-     * @param mixed $id
-     */
-    public function delete(ModelInterface $model, $id): void
+    public function delete(ModelInterface $model, mixed $id): void
     {
         $this->doDelete($model, $id);
     }
 
-    /**
-     * @param object|null $relatedEntity
-     */
     public function saveRelatedEntity(
         ModelInterface $model,
         string $relationship,
         array $record,
         array $relatedRecord,
-        $relatedEntity
+        ?object $relatedEntity
     ): void {
         $type = $model->getTable();
         $hash = $model->getHash($record);
@@ -119,10 +107,7 @@ class Persister
         return $this->identityMap;
     }
 
-    /**
-     * @param object|null $entity
-     */
-    private function insert(ModelInterface $model, array $record, $entity): void
+    private function insert(ModelInterface $model, array $record, ?object $entity): void
     {
         $query = InsertQueryBuilder::create()
             ->into($model->getTable())
@@ -136,10 +121,7 @@ class Persister
         $this->identityMap->addIdentity($type, $hash, $entity);
     }
 
-    /**
-     * @param object|null $entity
-     */
-    private function update(ModelInterface $model, array $record, string $hash, $entity): void
+    private function update(ModelInterface $model, array $record, string $hash, ?object $entity): void
     {
         $type = $model->getTable();
         $id = $model->getId($record);
@@ -158,10 +140,7 @@ class Persister
         $this->identityMap->setObject($type, $hash, $entity);
     }
 
-    /**
-     * @param mixed $id
-     */
-    private function doDelete(ModelInterface $model, $id): void
+    private function doDelete(ModelInterface $model, mixed $id): void
     {
         $type = $model->getTable();
         $hash = $model->getHashFromId($id);

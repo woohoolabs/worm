@@ -19,13 +19,10 @@ use function is_array;
 
 class QueryExecutor
 {
-    private ConnectionInterface $connection;
-    private IdentityMap $identityMap;
-
-    public function __construct(ConnectionInterface $connection, IdentityMap $identityMap)
-    {
-        $this->connection = $connection;
-        $this->identityMap = $identityMap;
+    public function __construct(
+        private readonly ConnectionInterface $connection,
+        private readonly IdentityMap $identityMap
+    ) {
     }
 
     public function fetchOne(
@@ -46,10 +43,7 @@ class QueryExecutor
         return $this->createEntities($model, $queryBuilder, $relationships);
     }
 
-    /**
-     * @return mixed
-     */
-    public function fetchColumn(SelectQueryBuilderInterface $queryBuilder)
+    public function fetchColumn(SelectQueryBuilderInterface $queryBuilder): mixed
     {
         return $queryBuilder->fetchColumn($this->connection);
     }
