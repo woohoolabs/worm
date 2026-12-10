@@ -4,32 +4,33 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1a12676df82b7948bab30e0ba5bb326c",
+    "content-hash": "130aae20cc96973ab358ee35af16685a",
     "packages": [
         {
             "name": "woohoolabs/larva",
-            "version": "0.7.3",
+            "version": "0.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/woohoolabs/larva.git",
-                "reference": "754b777ab26ed9cf1606f9ce4d686186801121a8"
+                "reference": "0651e1af317b1b2673c506b173d9cac9aae2f8b4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/woohoolabs/larva/zipball/754b777ab26ed9cf1606f9ce4d686186801121a8",
-                "reference": "754b777ab26ed9cf1606f9ce4d686186801121a8",
+                "url": "https://api.github.com/repos/woohoolabs/larva/zipball/0651e1af317b1b2673c506b173d9cac9aae2f8b4",
+                "reference": "0651e1af317b1b2673c506b173d9cac9aae2f8b4",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.4.0||^8.0.0"
+                "php": "^8.4.0"
             },
             "require-dev": {
-                "phpstan/phpstan": "^0.12.0",
-                "phpstan/phpstan-phpunit": "^0.12.0",
-                "phpstan/phpstan-strict-rules": "^0.12.0",
-                "phpunit/phpunit": "^8.4.0||^9.0.0",
-                "squizlabs/php_codesniffer": "^3.5.0",
-                "woohoolabs/coding-standard": "^2.1.1",
+                "ext-pdo_mysql": "*",
+                "phpstan/phpstan": "^2.4.0",
+                "phpstan/phpstan-phpunit": "^2.1.10",
+                "phpstan/phpstan-strict-rules": "^2.1.3",
+                "phpunit/phpunit": "^13.0.0",
+                "squizlabs/php_codesniffer": "^4.0.4",
+                "woohoolabs/coding-standard": "^2.5.0",
                 "woohoolabs/releaser": "^1.2.0"
             },
             "type": "library",
@@ -38,6 +39,7 @@
                     "WoohooLabs\\Larva\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -58,8 +60,7 @@
                 "issues": "https://github.com/woohoolabs/larva/issues",
                 "source": "https://github.com/woohoolabs/larva"
             },
-            "abandoned": true,
-            "time": "2020-06-23T07:46:00+00:00"
+            "time": "2026-12-10T08:34:15+00:00"
         }
     ],
     "packages-dev": [

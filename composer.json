@@ -16,7 +16,7 @@
     },
     "require": {
         "php": "^8.4.0",
-        "woohoolabs/larva": "^0.7.0||^0.8.0"
+        "woohoolabs/larva": "^0.8.0"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.4.0",
