@@ -22,11 +22,10 @@ class CourseModel extends AbstractModel
     public string $language = "language";
     /** @var 'classes' */
     public string $classes = "classes";
-    public ClassModel $classModel;
 
-    public function __construct(ClassModel $classModel)
-    {
-        $this->classModel = $classModel;
+    public function __construct(
+        public ClassModel $classModel
+    ) {
         parent::__construct();
     }
 

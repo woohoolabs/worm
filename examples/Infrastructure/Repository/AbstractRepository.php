@@ -8,10 +8,8 @@ use WoohooLabs\Worm\Worm;
 
 abstract class AbstractRepository
 {
-    protected Worm $worm;
-
-    public function __construct(Worm $worm)
-    {
-        $this->worm = $worm;
+    public function __construct(
+        protected Worm $worm
+    ) {
     }
 }

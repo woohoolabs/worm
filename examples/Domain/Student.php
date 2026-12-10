@@ -6,19 +6,13 @@ namespace WoohooLabs\Worm\Examples\Domain;
 
 class Student
 {
-    private int $id;
-    private Name $name;
-    private ?string $birthday;
-    private ?string $gender;
-    private string $introduction;
-
-    public function __construct(int $id, Name $name, string $introduction, ?string $birthday = null, ?string $gender = null)
-    {
-        $this->id = $id;
-        $this->name = $name;
-        $this->birthday = $birthday;
-        $this->gender = $gender;
-        $this->introduction = $introduction;
+    public function __construct(
+        private int $id,
+        private Name $name,
+        private string $introduction,
+        private ?string $birthday = null,
+        private ?string $gender = null
+    ) {
     }
 
     public function getId(): int

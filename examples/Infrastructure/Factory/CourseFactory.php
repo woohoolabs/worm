@@ -23,14 +23,12 @@ use function array_map;
  */
 class CourseFactory extends AbstractFactory
 {
-    private CourseModel $model;
-    private ClassFactory $classFactory;
-
-    public function __construct(IdentityMap $identityMap, CourseModel $model, ClassFactory $classFactory)
-    {
+    public function __construct(
+        IdentityMap $identityMap,
+        private CourseModel $model,
+        private ClassFactory $classFactory
+    ) {
         parent::__construct($identityMap);
-        $this->model = $model;
-        $this->classFactory = $classFactory;
     }
 
     /**

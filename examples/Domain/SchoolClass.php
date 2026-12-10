@@ -8,22 +8,18 @@ use DateTimeImmutable;
 
 class SchoolClass
 {
-    private int $id;
-    private int $roomId;
-    private int $teacherId;
-    /** @var Student[] */
-    private array $students;
     private DateTimeImmutable $datetime;
 
     /**
      * @param Student[] $students
      */
-    public function __construct(int $id, int $roomId, int $teacherId, array $students, DateTimeImmutable $time)
-    {
-        $this->id = $id;
-        $this->roomId = $roomId;
-        $this->teacherId = $teacherId;
-        $this->students = $students;
+    public function __construct(
+        private int $id,
+        private int $roomId,
+        private int $teacherId,
+        private array $students,
+        DateTimeImmutable $time
+    ) {
         $this->datetime = $time;
     }
 

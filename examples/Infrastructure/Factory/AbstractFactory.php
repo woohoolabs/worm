@@ -10,11 +10,9 @@ use WoohooLabs\Worm\Model\ModelInterface;
 
 abstract class AbstractFactory
 {
-    private IdentityMap $identityMap;
-
-    public function __construct(IdentityMap $identityMap)
-    {
-        $this->identityMap = $identityMap;
+    public function __construct(
+        private IdentityMap $identityMap
+    ) {
     }
 
     /**

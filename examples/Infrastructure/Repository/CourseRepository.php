@@ -13,13 +13,14 @@ use WoohooLabs\Worm\Worm;
 /** @phpstan-import-type CourseRow from CourseFactory */
 class CourseRepository extends AbstractRepository
 {
-    private CourseModel $model;
     private CourseFactory $courseFactory;
 
-    public function __construct(Worm $worm, CourseModel $model, CourseFactory $factory)
-    {
+    public function __construct(
+        Worm $worm,
+        private CourseModel $model,
+        CourseFactory $factory
+    ) {
         parent::__construct($worm);
-        $this->model = $model;
         $this->courseFactory = $factory;
     }
 

@@ -6,25 +6,17 @@ namespace WoohooLabs\Worm\Examples\Domain;
 
 class Course
 {
-    private int $id;
-    private string $name;
-    private string $description;
-    private int $credit;
-    private string $language;
-    /** @var SchoolClass[] */
-    private array $classes;
-
     /**
      * @param SchoolClass[] $classes
      */
-    public function __construct(int $id, string $name, string $description, int $credit, string $language, array $classes)
-    {
-        $this->id = $id;
-        $this->name = $name;
-        $this->description = $description;
-        $this->credit = $credit;
-        $this->language = $language;
-        $this->classes = $classes;
+    public function __construct(
+        private int $id,
+        private string $name,
+        private string $description,
+        private int $credit,
+        private string $language,
+        private array $classes
+    ) {
     }
 
     public function getId(): int

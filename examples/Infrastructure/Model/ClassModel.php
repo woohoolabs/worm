@@ -23,14 +23,11 @@ class ClassModel extends AbstractModel
     /** @var 'datetime' */
     public string $datetime = "datetime";
 
-    private ClassStudentModel $classStudentModel;
-    private StudentModel $studentModel;
-
-    public function __construct(ClassStudentModel $classStudentModel, StudentModel $studentModel)
-    {
+    public function __construct(
+        private ClassStudentModel $classStudentModel,
+        private StudentModel $studentModel
+    ) {
         parent::__construct();
-        $this->classStudentModel = $classStudentModel;
-        $this->studentModel = $studentModel;
     }
 
     public function getTable(): string

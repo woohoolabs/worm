@@ -6,13 +6,10 @@ namespace WoohooLabs\Worm\Examples\Domain;
 
 class Name
 {
-    private string $firstName;
-    private string $lastName;
-
-    public function __construct(string $firstName, string $lastName)
-    {
-        $this->firstName = $firstName;
-        $this->lastName = $lastName;
+    public function __construct(
+        private string $firstName,
+        private string $lastName
+    ) {
     }
 
     public function getName(): string
