@@ -8,7 +8,7 @@ use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Worm\Model\AbstractModel;
 use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 
-final class RecordModel extends AbstractModel
+class RecordModel extends AbstractModel
 {
     public function __construct(
         private readonly string $table,

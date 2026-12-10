@@ -10,12 +10,15 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 use WoohooLabs\Worm\Execution\IdentityMap;
+use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 use WoohooLabs\Worm\Query\ConditionBuilder;
 use WoohooLabs\Worm\Tests\TestDouble\RecordModel;
 use WoohooLabs\Worm\Worm;
 
 use function array_column;
+use function bin2hex;
 use function getenv;
+use function random_bytes;
 use function str_starts_with;
 
 final class PersistenceTest extends TestCase
@@ -106,15 +109,51 @@ final class PersistenceTest extends TestCase
 
     public function testCascadeInvalidatesChildAndRemovesParentLink(): void
     {
-        $this->worm
-            ->query($this->parent)
-            ->withRelationships(["items"])
-            ->fetchById(1);
-        $this->worm->delete($this->parent, 1);
+        // MySQL supports foreign keys on ordinary InnoDB tables. Give each test run its own pair.
+        $suffix = bin2hex(random_bytes(8));
+        $parents = "worm_parents_" . $suffix;
+        $items = "worm_items_" . $suffix;
+        $parent = new class ($parents, $items) extends RecordModel {
+            public function __construct(
+                string $table,
+                private readonly string $items
+            ) {
+                parent::__construct($table);
+            }
 
-        $map = $this->worm->getIdentityMap();
-        self::assertSame(IdentityMap::STATE_DELETED, $map->getState("items", "10."));
-        self::assertSame([], $map->getRelatedIds("parents", "1.", "items"));
+            protected function getRelationships(): array
+            {
+                return [
+                    "items" => fn (): RelationshipInterface => $this
+                        ->hasMany(new RecordModel($this->items), "parent_id", "id", true)
+                        ->toRelationship(),
+                ];
+            }
+        };
+        $this->connection->execute("CREATE TABLE $parents (id INT PRIMARY KEY) ENGINE=InnoDB");
+        try {
+            $this->connection->execute(
+                "CREATE TABLE $items (id INT PRIMARY KEY, parent_id INT, " .
+                "FOREIGN KEY (parent_id) REFERENCES $parents (id) ON DELETE CASCADE) ENGINE=InnoDB"
+            );
+            $this->connection->execute("INSERT INTO $parents VALUES (1), (2)");
+            $this->connection->execute("INSERT INTO $items VALUES (10, 1), (20, 2)");
+            $this->worm
+                ->query($parent)
+                ->withRelationships(["items"])
+                ->fetchAll();
+            $this->worm->delete($parent, 1);
+
+            $map = $this->worm->getIdentityMap();
+            self::assertSame([["id" => 20]], $this->connection->fetchAll("SELECT id FROM $items"));
+            self::assertSame(IdentityMap::STATE_DELETED, $map->getState($items, "10."));
+            self::assertSame(IdentityMap::STATE_MANAGED, $map->getState($items, "20."));
+            self::assertSame([], $map->getRelatedIds($parents, "1.", "items"));
+            self::assertSame(["20." => 20], $map->getRelatedIds($parents, "2.", "items"));
+        } finally {
+            $this->connection->execute("DROP TABLE IF EXISTS $items");
+            $this->connection->execute("DROP TABLE $parents");
+        }
     }
 
     public function testRollbackRestoresTheMapAndAllowsRetry(): void
