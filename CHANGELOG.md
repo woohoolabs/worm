@@ -6,6 +6,7 @@ ADDED:
 
 BC BREAKS:
 
+- When an insert, update or delete returns false, Worm throws `RuntimeException` and preserves the identity map.
 - Saving a related record requires complete primary keys for both the owner and child.
 - Composite identity hashes use length-prefixed components. Regenerate externally stored hashes. By-ID queries require a complete scalar primary key.
 - Require PHP 8.4 or later and Larva 0.8. Update custom model and relationship implementations to match the native method signatures.

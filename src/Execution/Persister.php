@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Execution;
 
 use InvalidArgumentException;
+use RuntimeException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilder;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
@@ -117,11 +118,15 @@ class Persister
             ->columns(array_keys($record))
             ->values(array_values($record));
 
-        $query->execute($this->connection);
+        if ($query->execute($this->connection) === false) {
+            throw new RuntimeException("Failed to insert the record.");
+        }
 
         $type = $model->getTable();
         $hash = $model->getHash($record);
-        $this->identityMap->addIdentity($type, $hash, $entity);
+        if ($hash !== "") {
+            $this->identityMap->addIdentity($type, $hash, $entity);
+        }
     }
 
     private function update(ModelInterface $model, array $record, string $hash, ?object $entity): void
@@ -138,7 +143,9 @@ class Persister
             ->setValues($record)
             ->where($model->createConditionBuilder($id));
 
-        $query->execute($this->connection);
+        if ($query->execute($this->connection) === false) {
+            throw new RuntimeException("Failed to update the record.");
+        }
 
         $this->identityMap->setObject($type, $hash, $entity);
     }
@@ -156,7 +163,9 @@ class Persister
             ->from($model->getTable())
             ->where($model->createConditionBuilder($id));
 
-        $query->execute($this->connection);
+        if ($query->execute($this->connection) === false) {
+            throw new RuntimeException("Failed to delete the record.");
+        }
 
         $this->identityMap->setState($type, $hash, IdentityMap::STATE_DELETED);
         $this->identityMap->setObject($type, $hash, null);

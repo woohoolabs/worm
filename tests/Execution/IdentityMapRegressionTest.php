@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Tests\Execution;
 
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use stdClass;
 use WoohooLabs\Worm\Execution\IdentityMap;
+use WoohooLabs\Worm\Execution\Persister;
+use WoohooLabs\Worm\Tests\TestDouble\DummyConnection;
 use WoohooLabs\Worm\Tests\TestDouble\RecordModel;
 
 final class IdentityMapRegressionTest extends TestCase
@@ -61,5 +64,34 @@ final class IdentityMapRegressionTest extends TestCase
 
         self::assertSame([], $map->getRelatedIds("parent", "1.", "items"));
         self::assertSame(["7." => 7, "8." => 8], $map->getRelatedIds("parent", "1.", "notes"));
+    }
+
+    public function testFailedWritesPreserveTheObjectAndRelationshipState(): void
+    {
+        $map = new IdentityMap();
+        $persister = new Persister(new DummyConnection(), $map);
+        $parent = new RecordModel("parents");
+        $child = new RecordModel("items");
+        $object = new stdClass();
+        $map->addIdentity("items", "7.", $object);
+        $map->addRelatedIdentity("parents", "1.", "items", "items", "7.", 7);
+        $before = $map->getMap();
+
+        $writes = [
+            static fn () => $persister->save($child, ["id" => 8], null),
+            static fn () => $persister->saveRelatedEntity($parent, "items", ["id" => 2], ["id" => 7, "parent_id" => 2], null),
+            static fn () => $persister->saveRelatedEntities($parent, "items", ["id" => 1], [], []),
+        ];
+
+        foreach ($writes as $write) {
+            try {
+                $write();
+            } catch (RuntimeException) {
+                self::assertSame($before, $map->getMap());
+                continue;
+            }
+
+            self::fail("A failed write must be reported.");
+        }
     }
 }
