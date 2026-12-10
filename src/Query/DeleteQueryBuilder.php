@@ -47,10 +47,10 @@ class DeleteQueryBuilder
 
     public function executeById(mixed $id): bool
     {
-        $this->queryBuilder
-            ->addWhereGroup($this->model->createConditionBuilder($id));
+        $query = clone $this->queryBuilder;
+        $query->addWhereGroup($this->model->createConditionBuilder($id));
 
-        return $this->executor->delete($this->queryBuilder);
+        return $this->executor->delete($query);
     }
 
     public function getSql(): string

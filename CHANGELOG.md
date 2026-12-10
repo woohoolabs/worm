@@ -20,6 +20,7 @@ REMOVED:
 
 FIXED:
 
+- Preserve the original query when looking up, updating or deleting a record by ID or fetching the first row.
 - Restore managed identities and relationship snapshots after a successful rollback.
 - Invalidate cascaded children through the correct parent key, including composite keys.
 - Keep a moved child when its old collection is saved and allow removed children to be inserted again.

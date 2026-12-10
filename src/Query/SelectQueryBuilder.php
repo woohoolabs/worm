@@ -162,18 +162,20 @@ class SelectQueryBuilder
 
     public function fetchById(mixed $id): array
     {
-        $this->queryBuilder
+        $query = clone $this->queryBuilder;
+        $query
             ->addWhereGroup($this->model->createConditionBuilder($id))
             ->limit(1);
 
-        return $this->executor->fetchOne($this->model, $this->queryBuilder, $this->relationships);
+        return $this->executor->fetchOne($this->model, $query, $this->relationships);
     }
 
     public function fetchFirst(): array
     {
-        $this->queryBuilder->limit(1);
+        $query = clone $this->queryBuilder;
+        $query->limit(1);
 
-        return $this->executor->fetchOne($this->model, $this->queryBuilder, $this->relationships);
+        return $this->executor->fetchOne($this->model, $query, $this->relationships);
     }
 
     public function fetchAll(): array

@@ -175,4 +175,18 @@ final class PersistenceTest extends TestCase
         self::assertSame($before, $map->getMap());
         self::assertSame(1, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
     }
+
+    public function testUpdateAndDeleteByIdCanBeReused(): void
+    {
+        $update = $this->worm
+            ->queryUpdate($this->item)
+            ->setFields(["parent_id" => null]);
+        self::assertTrue($update->executeById(10));
+        self::assertTrue($update->executeById(20));
+        self::assertSame(2, $this->connection->fetchColumn("SELECT COUNT(*) FROM items WHERE parent_id IS NULL"));
+        $delete = $this->worm->queryDelete($this->item);
+        self::assertTrue($delete->executeById(10));
+        self::assertTrue($delete->executeById(20));
+        self::assertSame(0, $this->connection->fetchColumn("SELECT COUNT(*) FROM items"));
+    }
 }

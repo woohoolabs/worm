@@ -54,10 +54,10 @@ class UpdateQueryBuilder
 
     public function executeById(mixed $id): bool
     {
-        $this->queryBuilder
-            ->addWhereGroup($this->model->createConditionBuilder($id));
+        $query = clone $this->queryBuilder;
+        $query->addWhereGroup($this->model->createConditionBuilder($id));
 
-        return $this->executor->update($this->queryBuilder);
+        return $this->executor->update($query);
     }
 
     public function getSql(): string
