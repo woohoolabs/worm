@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Execution;
 
+use InvalidArgumentException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilder;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
 use WoohooLabs\Larva\Query\Update\UpdateQueryBuilder;
 use WoohooLabs\Worm\Model\ModelInterface;
+use WoohooLabs\Worm\Model\Relationship\HasOneRelationship;
 
 use function array_diff_key;
 use function array_keys;
@@ -49,23 +51,23 @@ class Persister
         $type = $model->getTable();
         $hash = $model->getHash($record);
 
-        $relatedModel = $model->getRelationship($relationship)->getModel();
+        $association = $model->getRelationship($relationship);
+        $relatedModel = $association->getModel();
         $relatedType = $relatedModel->getTable();
         $relatedHash = $relatedModel->getHash($relatedRecord);
         $relatedId = $relatedModel->getId($relatedRecord);
 
-        if ($this->identityMap->hasIdentity($relatedType, $relatedHash)) {
-            if ($this->identityMap->hasRelatedIdentity($type, $hash, $relationship, $relatedHash)) {
-                $this->update($relatedModel, $relatedRecord, $relatedHash, $relatedEntity);
-            } else {
-                $this->identityMap->removeRelatedIdentity($type, $hash, $relationship, $relatedHash);
-                $relatedId = $relatedModel->getId($relatedRecord);
-                $this->delete($relatedModel, $relatedId);
-            }
-        } else {
-            $this->identityMap->addRelatedIdentity($type, $hash, $relationship, $relatedType, $relatedHash, $relatedId);
-            $this->insert($relatedModel, $relatedRecord, $relatedEntity);
+        if ($hash === "" || $relatedHash === "") {
+            throw new InvalidArgumentException("A relationship requires complete primary keys on both records.");
         }
+
+        $managed = $this->identityMap->getState($relatedType, $relatedHash) === IdentityMap::STATE_MANAGED;
+        $this->save($relatedModel, $relatedRecord, $relatedEntity);
+
+        if ($managed && $association instanceof HasOneRelationship && !$this->identityMap->hasRelatedIdentity($type, $hash, $relationship, $relatedHash)) {
+            $this->identityMap->removePreviousOwner($type, $hash, $relationship, $relatedHash);
+        }
+        $this->identityMap->addRelatedIdentity($type, $hash, $relationship, $relatedType, $relatedHash, $relatedId);
     }
 
     /**
@@ -97,8 +99,9 @@ class Persister
         }
         $deletedIds = array_diff_key($this->identityMap->getRelatedIds($type, $hash, $relationship), $relatedHashes);
 
-        foreach ($deletedIds as $deletedId) {
+        foreach ($deletedIds as $deletedHash => $deletedId) {
             $this->delete($relatedModel, $deletedId);
+            $this->identityMap->removeRelatedIdentity($type, $hash, $relationship, (string) $deletedHash);
         }
     }
 

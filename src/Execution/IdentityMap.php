@@ -188,4 +188,18 @@ class IdentityMap
 
         return $key;
     }
+
+    public function removePreviousOwner(string $type, string $ownerHash, string $relationship, string $relatedHash): void
+    {
+        $key = $this->getRelationshipKey($type, $relationship);
+        if ($key === null) {
+            return;
+        }
+
+        foreach ($this->identityMap[$type]["ids"] as $hash => $entry) {
+            if ((string) $hash !== $ownerHash && isset($entry[1][$key][$relatedHash])) {
+                unset($this->identityMap[$type]["ids"][$hash][1][$key][$relatedHash]);
+            }
+        }
+    }
 }

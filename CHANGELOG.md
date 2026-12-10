@@ -6,6 +6,7 @@ ADDED:
 
 BC BREAKS:
 
+- Saving a related record requires complete primary keys for both the owner and child.
 - Composite identity hashes use length-prefixed components. Regenerate externally stored hashes. By-ID queries require a complete scalar primary key.
 - Require PHP 8.4 or later and Larva 0.8. Update custom model and relationship implementations to match the native method signatures.
 
@@ -17,6 +18,7 @@ REMOVED:
 
 FIXED:
 
+- Keep a moved child when its old collection is saved and allow removed children to be inserted again.
 - Keep separate snapshots for each named relationship, including when two target tables contain the same ID.
 - Distinguish composite IDs containing separators and keep rows with incomplete primary keys out of the identity map.
 - Reuse the first hydrated object when a query has already registered its primary key.

@@ -64,4 +64,39 @@ final class PersistenceTest extends TestCase
         }
         self::assertSame([10, 20], array_column($this->connection->fetchAll("SELECT id FROM items ORDER BY id"), "id"));
     }
+
+    public function testReparentingAnExistingItemPreservesItWhenTheOldListIsSaved(): void
+    {
+        $old = $this->worm
+            ->query($this->parent)
+            ->withRelationships(["items"])
+            ->fetchById(2);
+        $this->worm->saveRelatedEntity($this->parent, "items", ["id" => 1], ["id" => 20, "parent_id" => 1], null);
+        $this->worm->saveRelatedEntities($this->parent, "items", $old, [], []);
+
+        self::assertSame(1, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 20"));
+        self::assertSame(
+            [],
+            $this->worm
+                ->getIdentityMap()
+                ->getRelatedIds("parents", "2.", "items")
+        );
+    }
+
+    public function testRemovedLinkCanBeInsertedAgain(): void
+    {
+        $parent = $this->worm
+            ->query($this->parent)
+            ->withRelationships(["items"])
+            ->fetchById(1);
+        $this->worm->saveRelatedEntities($this->parent, "items", $parent, [], []);
+        self::assertSame(
+            [],
+            $this->worm
+                ->getIdentityMap()
+                ->getRelatedIds("parents", "1.", "items")
+        );
+        $this->worm->saveRelatedEntities($this->parent, "items", $parent, $parent["items"], []);
+        self::assertSame(1, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
+    }
 }
