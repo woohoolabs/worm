@@ -6,6 +6,7 @@ ADDED:
 
 BC BREAKS:
 
+- Nested transactions throw LogicException. Failed begin, commit and rollback operations report an error.
 - When an insert, update or delete returns false, Worm throws `RuntimeException` and preserves the identity map.
 - Saving a related record requires complete primary keys for both the owner and child.
 - Composite identity hashes use length-prefixed components. Regenerate externally stored hashes. By-ID queries require a complete scalar primary key.
@@ -19,6 +20,7 @@ REMOVED:
 
 FIXED:
 
+- Restore managed identities and relationship snapshots after a successful rollback.
 - Invalidate cascaded children through the correct parent key, including composite keys.
 - Keep a moved child when its old collection is saved and allow removed children to be inserted again.
 - Keep separate snapshots for each named relationship, including when two target tables contain the same ID.

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests\Integration;
 
+use LogicException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Tests\TestDouble\RecordModel;
@@ -111,5 +113,66 @@ final class PersistenceTest extends TestCase
         $map = $this->worm->getIdentityMap();
         self::assertSame(IdentityMap::STATE_DELETED, $map->getState("items", "10."));
         self::assertSame([], $map->getRelatedIds("parents", "1.", "items"));
+    }
+
+    public function testRollbackRestoresTheMapAndAllowsRetry(): void
+    {
+        $row = ["id" => 30, "parent_id" => 1];
+        try {
+            $this->worm->transaction(function () use ($row): void {
+                $this->worm->saveRelatedEntity($this->parent, "items", ["id" => 1], $row, null);
+                throw new RuntimeException("abort");
+            });
+            self::fail("Expected rollback.");
+        } catch (RuntimeException $exception) {
+            self::assertSame("abort", $exception->getMessage());
+        }
+
+        self::assertFalse(
+            $this->worm
+                ->getIdentityMap()
+                ->hasIdentity("items", "30.")
+        );
+        self::assertSame(
+            [],
+            $this->worm
+                ->getIdentityMap()
+                ->getRelatedIds("parents", "1.", "items")
+        );
+        $this->worm->save($this->item, $row, null);
+        self::assertSame(1, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 30"));
+    }
+
+    public function testRejectingANestedTransactionKeepsTheOuterTransactionOpen(): void
+    {
+        $this->worm->beginTransaction();
+        try {
+            $this->worm->transaction(static fn (): null => null);
+            self::fail("Nested transactions must be rejected.");
+        } catch (LogicException) {
+            self::assertTrue(
+                $this->connection
+                    ->getPdo()
+                    ->inTransaction()
+            );
+        } finally {
+            $this->worm->rollback();
+        }
+    }
+
+    public function testManualRollbackRestoresAnExistingRelationship(): void
+    {
+        $row = $this->worm
+            ->query($this->parent)
+            ->withRelationships(["items"])
+            ->fetchById(1);
+        $map = $this->worm->getIdentityMap();
+        $before = $map->getMap();
+        $this->worm->beginTransaction();
+        $this->worm->saveRelatedEntities($this->parent, "items", $row, [], []);
+        self::assertSame(IdentityMap::STATE_DELETED, $map->getState("items", "10."));
+        $this->worm->rollback();
+        self::assertSame($before, $map->getMap());
+        self::assertSame(1, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
     }
 }

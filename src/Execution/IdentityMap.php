@@ -202,4 +202,9 @@ class IdentityMap
             }
         }
     }
+
+    public function restore(self $snapshot): void
+    {
+        $this->identityMap = $snapshot->identityMap;
+    }
 }

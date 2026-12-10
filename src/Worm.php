@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm;
 
+use LogicException;
+use RuntimeException;
 use Throwable;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Worm\Execution\IdentityMap;
@@ -18,6 +20,7 @@ use WoohooLabs\Worm\Query\UpdateQueryBuilder;
 
 class Worm
 {
+    private ?IdentityMap $transactionSnapshot = null;
     private readonly QueryExecutor $queryExecutor;
     private readonly Persister $persister;
 
@@ -60,12 +63,12 @@ class Worm
      */
     public function transaction(callable $callback): void
     {
+        $this->beginTransaction();
         try {
-            $this->getConnection()->beginTransaction();
             $callback();
-            $this->getConnection()->commit();
+            $this->commit();
         } catch (Throwable $e) {
-            $this->getConnection()->rollback();
+            $this->rollback();
 
             throw $e;
         }
@@ -73,17 +76,37 @@ class Worm
 
     public function beginTransaction(): void
     {
-        $this->connection->beginTransaction();
+        if ($this->transactionSnapshot !== null) {
+            throw new LogicException("Nested transactions are not supported.");
+        }
+        if ($this->connection->beginTransaction() === false) {
+            throw new RuntimeException("Failed to begin the transaction.");
+        }
+
+        $this->transactionSnapshot = clone $this->getIdentityMap();
     }
 
     public function commit(): void
     {
-        $this->connection->commit();
+        if ($this->connection->commit() === false) {
+            throw new RuntimeException("Failed to commit the transaction.");
+        }
+
+        $this->transactionSnapshot = null;
     }
 
     public function rollback(): void
     {
-        $this->connection->rollback();
+        if ($this->connection->rollback() === false) {
+            throw new RuntimeException("Failed to roll back the transaction.");
+        }
+
+        if ($this->transactionSnapshot !== null) {
+            $this
+                ->getIdentityMap()
+                ->restore($this->transactionSnapshot);
+        }
+        $this->transactionSnapshot = null;
     }
 
     public function save(ModelInterface $model, array $record, ?object $entity): void

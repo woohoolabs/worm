@@ -45,6 +45,10 @@ or clone the repository if you need them.
 
 ## Advanced Usage
 
+A rollback restores the identity map, including the objects and relationships it held
+when the transaction began. Changes your application made to an object's properties
+remain in memory. Start a separate transaction after the current one finishes.
+
 ## Examples
 
 Run `make up` from the project directory and open [the example](http://localhost:8081).
