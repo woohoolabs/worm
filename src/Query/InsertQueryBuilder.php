@@ -26,6 +26,7 @@ class InsertQueryBuilder
         $this->queryBuilder->into($model->getTable());
     }
 
+    /** @param array<string, mixed> $fields */
     public function fields(array $fields): InsertQueryBuilder
     {
         $columns = array_keys($fields);
@@ -37,6 +38,7 @@ class InsertQueryBuilder
         return $this;
     }
 
+    /** @param array<array<string, mixed>> $fields */
     public function multipleFields(array $fields): InsertQueryBuilder
     {
         if ($fields  === [] || array_key_exists(0, $fields) === false) {
@@ -78,6 +80,7 @@ class InsertQueryBuilder
         return $this->executor->getSql($this->queryBuilder);
     }
 
+    /** @return array<mixed> */
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);

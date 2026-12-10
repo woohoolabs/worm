@@ -53,6 +53,7 @@ final class TransitiveRelationshipsTest extends TestCase
         $this->assertRelationshipTree($parent, ["first" => ["parent"], "second" => ["parent"]]);
     }
 
+    /** @param array<array-key, string|array<mixed>> $expected */
     private function assertRelationshipTree(ModelInterface $model, array $expected): void
     {
         $executor = $this->createMock(QueryExecutor::class);

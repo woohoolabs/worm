@@ -115,11 +115,16 @@ class Worm
         $this->transactionSnapshot = null;
     }
 
+    /** @param array<string, mixed> $record */
     public function save(ModelInterface $model, array $record, ?object $entity): void
     {
         $this->persister->save($model, $record, $entity);
     }
 
+    /**
+     * @param array<string, mixed> $record
+     * @param array<string, mixed> $relatedRecord
+     */
     public function saveRelatedEntity(
         ModelInterface $model,
         string $relationship,
@@ -132,6 +137,8 @@ class Worm
 
     /**
      * @param array<object|null> $relatedEntities
+     * @param array<string, mixed> $record
+     * @param array<array<string, mixed>> $relatedRecord
      */
     public function saveRelatedEntities(
         ModelInterface $model,

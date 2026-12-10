@@ -105,6 +105,7 @@ final class IdentityMapRegressionTest extends TestCase
         ];
     }
 
+    /** @param array<string> $keys */
     #[DataProvider("parentKeys")]
     public function testCascadeInvalidatesOnlyTheSpecifiedParentLink(array $keys, mixed $id): void
     {

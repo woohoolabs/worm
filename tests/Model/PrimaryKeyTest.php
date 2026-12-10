@@ -61,6 +61,7 @@ final class PrimaryKeyTest extends TestCase
         ];
     }
 
+    /** @param array<mixed> $id */
     #[DataProvider("invalidKeys")]
     public function testInvalidCompositeKeysCannotIdentifyARow(array $id): void
     {

@@ -15,10 +15,16 @@ interface RelationshipInterface
 
     public function getModel(): ModelInterface;
 
+    /** @param array<array<string, mixed>> $entities */
     public function getQueryBuilder(array $entities): SelectQueryBuilderInterface;
 
     public function connectToParent(SelectQueryBuilderInterface $selectQueryBuilder): void;
 
+    /**
+     * @param array<array<string, mixed>> $entities
+     * @param array<array<string, mixed>> $relatedEntities
+     * @return array<array<string, mixed>>
+     */
     public function matchRelationship(
         array $entities,
         string $relationshipName,
@@ -26,6 +32,7 @@ interface RelationshipInterface
         IdentityMap $identityMap
     ): array;
 
+    /** @param array<string, mixed> $parentEntity */
     public function addRelationshipToIdentityMap(
         IdentityMap $identityMap,
         string $relationshipName,

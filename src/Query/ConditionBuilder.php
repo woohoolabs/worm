@@ -49,6 +49,7 @@ class ConditionBuilder
         return $this;
     }
 
+    /** @param array<mixed> $params */
     public function columnToExpression(
         string $column,
         string $operator,
@@ -61,6 +62,7 @@ class ConditionBuilder
         return $this;
     }
 
+    /** @param array<mixed> $params */
     public function expressionToExpression(
         string $expression1,
         string $operator,
@@ -173,6 +175,7 @@ class ConditionBuilder
         return $this;
     }
 
+    /** @param array<mixed> $params */
     public function raw(string $condition, array $params = []): ConditionBuilder
     {
         $this->conditionBuilder->raw($condition, $params);

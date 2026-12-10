@@ -16,7 +16,6 @@ parameters:
         check:
             throwTypeCovariance: true
     ignoreErrors:
-        - identifier: missingType.iterableValue
         - '#^Variable property access on \$this\(WoohooLabs\\Worm\\Model\\AbstractModel\)\.$#'
 
 includes:

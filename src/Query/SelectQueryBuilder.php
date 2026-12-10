@@ -12,6 +12,7 @@ use WoohooLabs\Worm\Model\ModelInterface;
 class SelectQueryBuilder
 {
     private LarvaSelectQueryBuilder $queryBuilder;
+    /** @var array<array-key, string|array<mixed>> */
     private array $relationships = [];
 
     public function __construct(
@@ -22,6 +23,7 @@ class SelectQueryBuilder
         $this->queryBuilder->from($model->getTable());
     }
 
+    /** @param array<string> $columns */
     public function selectColumns(array $columns): SelectQueryBuilder
     {
         $this->queryBuilder->selectColumns($columns);
@@ -36,6 +38,7 @@ class SelectQueryBuilder
         return $this;
     }
 
+    /** @param array<string> $expressions */
     public function selectExpressions(array $expressions): SelectQueryBuilder
     {
         $this->queryBuilder->selectExpressions($expressions);
@@ -71,6 +74,7 @@ class SelectQueryBuilder
         return $this;
     }
 
+    /** @param array<array-key, string|array<mixed>> $relationships */
     public function withRelationships(array $relationships): SelectQueryBuilder
     {
         $this->relationships = $relationships;
@@ -99,6 +103,7 @@ class SelectQueryBuilder
         return $this;
     }
 
+    /** @param array<string> $attributes */
     public function groupByAttribute(array $attributes): SelectQueryBuilder
     {
         $this->queryBuilder->groupByAttributes($attributes);
@@ -160,6 +165,7 @@ class SelectQueryBuilder
         return $this->queryBuilder;
     }
 
+    /** @return array<string, mixed> */
     public function fetchById(mixed $id): array
     {
         $query = clone $this->queryBuilder;
@@ -170,6 +176,7 @@ class SelectQueryBuilder
         return $this->executor->fetchOne($this->model, $query, $this->relationships);
     }
 
+    /** @return array<string, mixed> */
     public function fetchFirst(): array
     {
         $query = clone $this->queryBuilder;
@@ -178,6 +185,7 @@ class SelectQueryBuilder
         return $this->executor->fetchOne($this->model, $query, $this->relationships);
     }
 
+    /** @return array<array<string, mixed>> */
     public function fetchAll(): array
     {
         return $this->executor->fetchAll($this->model, $this->queryBuilder, $this->relationships);
@@ -202,11 +210,16 @@ class SelectQueryBuilder
         return $this->executor->getSql($this->queryBuilder);
     }
 
+    /** @return array<mixed> */
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);
     }
 
+    /**
+     * @param array<class-string, array<string, true>> $ancestors
+     * @return array<array-key, string|array<mixed>>
+     */
     private function getModelRelationships(ModelInterface $model, array $ancestors = []): array
     {
         $result = [];

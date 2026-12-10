@@ -120,6 +120,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         }
     }
 
+    /** @param array<array<string, mixed>> $parents */
     protected function createRelatedQuery(array $parents): SelectQueryBuilder
     {
         $query = clone $this->queryBuilder;
@@ -133,6 +134,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $query;
     }
 
+    /** @param array<array<string, mixed>> $entities */
     protected function getWhereCondition(
         array $entities,
         string $entityKey,
@@ -150,6 +152,11 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
             ->inValues($foreignKey, $values, $prefix);
     }
 
+    /**
+     * @param array<array<string, mixed>> $entities
+     * @param array<array<string, mixed>> $relatedEntities
+     * @return array<array<string, mixed>>
+     */
     protected function insertOneRelationship(
         array $entities,
         string $relationshipName,
@@ -178,6 +185,11 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $entities;
     }
 
+    /**
+     * @param array<array<string, mixed>> $entities
+     * @param array<array<string, mixed>> $relatedEntities
+     * @return array<array<string, mixed>>
+     */
     protected function insertManyRelationship(
         array $entities,
         string $relationshipName,
@@ -207,6 +219,10 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $entities;
     }
 
+    /**
+     * @param array<string, mixed> $entity
+     * @param array<array<string, mixed>> $relatedEntities
+     */
     protected function addManyToEntityMap(
         IdentityMap $identityMap,
         string $relationshipName,
@@ -218,6 +234,10 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         }
     }
 
+    /**
+     * @param array<string, mixed> $entity
+     * @param array<string, mixed> $relatedEntity
+     */
     protected function addOneToEntityMap(
         IdentityMap $identityMap,
         string $relationshipName,
@@ -247,6 +267,10 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         );
     }
 
+    /**
+     * @param array<array<string, mixed>> $rows
+     * @return array<array-key, non-empty-list<array<string, mixed>>>
+     */
     private function groupRelatedRows(array $rows, string $field, bool $batched, bool $removeGroupingKey = false): array
     {
         $groups = [];

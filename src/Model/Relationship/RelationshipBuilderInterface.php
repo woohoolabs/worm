@@ -16,6 +16,7 @@ interface RelationshipBuilderInterface
 
     public function groupBy(string $attribute): RelationshipBuilderInterface;
 
+    /** @param array<string> $attributes */
     public function groupByAttributes(array $attributes): RelationshipBuilderInterface;
 
     public function having(ConditionBuilderInterface $having): RelationshipBuilderInterface;

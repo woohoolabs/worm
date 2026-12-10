@@ -51,6 +51,7 @@ class IdentityMap
 
     /**
      * @param callable(): mixed $factory
+     * @param array<string, mixed> $entity
      */
     public function createObject(ModelInterface $model, array $entity, callable $factory): mixed
     {
@@ -153,6 +154,7 @@ class IdentityMap
         return $this->identityMap[$type]["ids"][$hash][1][$relationshipKey] ?? [];
     }
 
+    /** @param array<string, mixed> $ownerKey */
     public function addRelatedIdentity(
         string $type,
         string $hash,
@@ -207,6 +209,7 @@ class IdentityMap
         return $this->identityMap;
     }
 
+    /** @param array<string, mixed> $record */
     public function observeRecord(string $type, string $hash, array $record): void
     {
         foreach ($this->incoming[$type][$hash] ?? [] as $ownerType => $relationships) {
@@ -251,6 +254,10 @@ class IdentityMap
         }
     }
 
+    /**
+     * @param array<string, mixed> $ownerKey
+     * @param array<string, mixed> $record
+     */
     private function ownerKeyChanged(array $ownerKey, array $record): bool
     {
         foreach ($ownerKey as $column => $previous) {

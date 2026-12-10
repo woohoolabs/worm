@@ -21,6 +21,7 @@ class UpdateQueryBuilder
         $this->queryBuilder->table($model->getTable());
     }
 
+    /** @param array<string, mixed> $fields */
     public function setFields(array $fields): UpdateQueryBuilder
     {
         $this->queryBuilder->setValues($fields);
@@ -65,6 +66,7 @@ class UpdateQueryBuilder
         return $this->executor->getSql($this->queryBuilder);
     }
 
+    /** @return array<mixed> */
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);

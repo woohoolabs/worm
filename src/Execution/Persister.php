@@ -29,6 +29,7 @@ class Persister
     ) {
     }
 
+    /** @param array<string, mixed> $record */
     public function save(ModelInterface $model, array $record, ?object $entity): void
     {
         $type = $model->getTable();
@@ -46,6 +47,10 @@ class Persister
         $this->doDelete($model, $id);
     }
 
+    /**
+     * @param array<string, mixed> $record
+     * @param array<string, mixed> $relatedRecord
+     */
     public function saveRelatedEntity(
         ModelInterface $model,
         string $relationship,
@@ -58,6 +63,8 @@ class Persister
 
     /**
      * @param array<object|null> $relatedObjects
+     * @param array<string, mixed> $record
+     * @param array<array<string, mixed>> $relatedRecords
      */
     public function saveRelatedEntities(
         ModelInterface $model,
@@ -100,6 +107,10 @@ class Persister
         return $this->identityMap;
     }
 
+    /**
+     * @param array<string, mixed> $record
+     * @param array<string, mixed> $relatedRecord
+     */
     private function persistRelatedRecord(
         ModelInterface $model,
         string $relationship,
@@ -141,6 +152,7 @@ class Persister
         return $relatedHash;
     }
 
+    /** @param array<string, mixed> $record */
     private function insert(ModelInterface $model, array $record, ?object $entity): void
     {
         $query = InsertQueryBuilder::create()
@@ -159,6 +171,7 @@ class Persister
         }
     }
 
+    /** @param array<string, mixed> $record */
     private function update(ModelInterface $model, array $record, string $hash, ?object $entity): void
     {
         $type = $model->getTable();
@@ -179,6 +192,7 @@ class Persister
         }
     }
 
+    /** @param array<string, mixed> $ownerKey */
     private function doDelete(ModelInterface $model, mixed $id, array $ownerKey = []): void
     {
         $type = $model->getTable();

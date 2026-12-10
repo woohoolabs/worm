@@ -22,12 +22,17 @@ final class UnitOfWork
     {
     }
 
+    /** @param array<string, mixed> $record */
     public function save(ModelInterface $model, array $record, ?object $entity = null): void
     {
         $this->enqueue(static fn (Worm $worm) => $worm->save($model, $record, $entity));
     }
 
-    /** @param array<object|null> $relatedEntities */
+    /**
+     * @param array<object|null> $relatedEntities
+     * @param array<string, mixed> $record
+     * @param array<array<string, mixed>> $relatedRecords
+     */
     public function saveRelatedEntities(
         ModelInterface $model,
         string $relationship,

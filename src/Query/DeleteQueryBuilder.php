@@ -58,6 +58,7 @@ class DeleteQueryBuilder
         return $this->executor->getSql($this->queryBuilder);
     }
 
+    /** @return array<mixed> */
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);

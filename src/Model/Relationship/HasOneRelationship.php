@@ -30,11 +30,20 @@ class HasOneRelationship extends AbstractRelationship
         return $this->relatedModel;
     }
 
+    /**
+     * @param array<string, mixed> $parent
+     * @return array<string, mixed>
+     */
     public function getOwnerKey(array $parent): array
     {
         return isset($parent[$this->referencedKey]) ? [$this->foreignKey => $parent[$this->referencedKey]] : [];
     }
 
+    /**
+     * @param array<string, mixed> $child
+     * @param array<string, mixed> $parent
+     * @return array<string, mixed>
+     */
     public function bindOwner(array $parent, array $child): array
     {
         $key = $parent[$this->referencedKey] ?? null;

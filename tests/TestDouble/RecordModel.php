@@ -10,6 +10,7 @@ use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 
 class RecordModel extends AbstractModel
 {
+    /** @param array<string> $keys */
     public function __construct(
         private readonly string $table,
         private readonly array $keys = ["id"]

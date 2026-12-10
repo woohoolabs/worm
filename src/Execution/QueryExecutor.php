@@ -24,6 +24,10 @@ class QueryExecutor
     ) {
     }
 
+    /**
+     * @param array<array-key, string|array<mixed>> $relationships
+     * @return array<string, mixed>
+     */
     public function fetchOne(
         ModelInterface $model,
         SelectQueryBuilderInterface $queryBuilder,
@@ -34,6 +38,10 @@ class QueryExecutor
         return $entities[0] ?? [];
     }
 
+    /**
+     * @param array<array-key, string|array<mixed>> $relationships
+     * @return array<array<string, mixed>>
+     */
     public function fetchAll(
         ModelInterface $model,
         SelectQueryBuilderInterface $queryBuilder,
@@ -72,6 +80,7 @@ class QueryExecutor
         return $queryBuilder->getSql($this->connection);
     }
 
+    /** @return array<mixed> */
     public function getParams(QueryBuilderInterface $queryBuilder): array
     {
         return $queryBuilder->getParams($this->connection);
@@ -82,6 +91,10 @@ class QueryExecutor
         return $this->identityMap;
     }
 
+    /**
+     * @param array<array-key, string|array<mixed>> $relationships
+     * @return array<array<string, mixed>>
+     */
     private function createEntities(
         ModelInterface $model,
         SelectQueryBuilderInterface $selectQueryBuilder,
@@ -105,6 +118,11 @@ class QueryExecutor
         );
     }
 
+    /**
+     * @param array<array<string, mixed>> $entities
+     * @param array<array-key, string|array<mixed>> $relationships
+     * @return array<array<string, mixed>>
+     */
     private function matchRelationships(
         ModelInterface $model,
         array $entities,

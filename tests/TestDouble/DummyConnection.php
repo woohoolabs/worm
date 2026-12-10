@@ -15,21 +15,31 @@ class DummyConnection implements ConnectionInterface
     ) {
     }
 
+    /**
+     * @param array<mixed> $params
+     * @return array<array<string, mixed>>
+     */
     public function fetchAll(string $sql, array $params = []): array
     {
         return [];
     }
 
+    /**
+     * @param array<mixed> $params
+     * @return iterable<mixed>
+     */
     public function fetch(string $sql, array $params = []): iterable
     {
         return [];
     }
 
+    /** @param array<mixed> $params */
     public function fetchColumn(string $sql, array $params = []): mixed
     {
         return null;
     }
 
+    /** @param array<mixed> $params */
     public function execute(string $sql, array $params = []): bool
     {
         return $this->writeResult;
@@ -60,6 +70,7 @@ class DummyConnection implements ConnectionInterface
         return new MySqlDriver();
     }
 
+    /** @return array<mixed> */
     public function getLog(): array
     {
         return [];
