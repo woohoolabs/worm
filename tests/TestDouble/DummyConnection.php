@@ -70,7 +70,6 @@ class DummyConnection implements ConnectionInterface
         return new MySqlDriver();
     }
 
-    /** @return array<mixed> */
     public function getLog(): array
     {
         return [];

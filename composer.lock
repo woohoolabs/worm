@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "woohoolabs/larva",
-            "version": "0.8.0",
+            "version": "0.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/woohoolabs/larva.git",
-                "reference": "0651e1af317b1b2673c506b173d9cac9aae2f8b4"
+                "reference": "786df35fed6a4f997b7e926eed65b66bb3265781"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/woohoolabs/larva/zipball/0651e1af317b1b2673c506b173d9cac9aae2f8b4",
-                "reference": "0651e1af317b1b2673c506b173d9cac9aae2f8b4",
+                "url": "https://api.github.com/repos/woohoolabs/larva/zipball/786df35fed6a4f997b7e926eed65b66bb3265781",
+                "reference": "786df35fed6a4f997b7e926eed65b66bb3265781",
                 "shasum": ""
             },
             "require": {
@@ -60,7 +60,8 @@
                 "issues": "https://github.com/woohoolabs/larva/issues",
                 "source": "https://github.com/woohoolabs/larva"
             },
-            "time": "2026-12-10T08:34:15+00:00"
+            "time": "2026-12-10T14:42:23+00:00",
+            "published-time": "2026-12-10T14:42:36+00:00"
         }
     ],
     "packages-dev": [
@@ -2618,5 +2619,5 @@
         "php": "^8.4.0"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
