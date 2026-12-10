@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Model;
 
 use DomainException;
+use InvalidArgumentException;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
 use WoohooLabs\Worm\Execution\IdentityMap;
@@ -23,7 +24,8 @@ use function count;
 use function get_object_vars;
 use function is_array;
 use function is_callable;
-use function reset;
+use function is_scalar;
+use function strlen;
 
 abstract class AbstractModel implements ModelInterface
 {
@@ -83,7 +85,7 @@ abstract class AbstractModel implements ModelInterface
         // Composite primary key
         $id = [];
         foreach ($primaryKeys as $primaryKey) {
-            if (array_key_exists($primaryKey, $record) === false) {
+            if (!isset($record[$primaryKey])) {
                 return null;
             }
 
@@ -95,29 +97,43 @@ abstract class AbstractModel implements ModelInterface
 
     public function getHash(array $record): string
     {
-        $id = "";
-        foreach ($this->getPrimaryKeys() as $primaryKey) {
-            $id .= (string) ($record[$primaryKey] ?? "") . ".";
-        }
-
-        return $id;
+        return $this->getHashFromId($this->getId($record));
     }
 
     public function getHashFromId(mixed $id): string
     {
-        if (is_array($id)) {
-            return $this->getHash($id);
+        $keys = $this->getPrimaryKeys();
+        if (count($keys) === 1) {
+            $value = is_array($id) ? ($id[$keys[0]] ?? null) : $id;
+
+            return is_scalar($value) ? $value . "." : "";
+        }
+        if (!is_array($id)) {
+            return "";
         }
 
-        return $id . ".";
+        $hash = "";
+        foreach ($keys as $key) {
+            if (!isset($id[$key]) || !is_scalar($id[$key])) {
+                return "";
+            }
+
+            $part = (string) $id[$key];
+            $hash .= strlen($part) . ":" . $part;
+        }
+
+        return $hash;
     }
 
     public function createConditionBuilder(mixed $id): ConditionBuilderInterface
     {
         $primaryKeys = $this->getPrimaryKeys();
 
-        if (is_array($id) === false && $primaryKeys !== []) {
-            $id = [reset($primaryKeys) => $id];
+        if ($this->getHashFromId($id) === "") {
+            throw new InvalidArgumentException("A complete primary key is required.");
+        }
+        if (!is_array($id)) {
+            $id = [$primaryKeys[0] => $id];
         }
 
         $conditionBuilder = ConditionBuilder::create();
@@ -125,7 +141,7 @@ abstract class AbstractModel implements ModelInterface
             if ($k !== 0) {
                 $conditionBuilder->and();
             }
-            $conditionBuilder->columnToValue($primaryKey, "=", $id[$primaryKey] ?? null);
+            $conditionBuilder->columnToValue($primaryKey, "=", $id[$primaryKey]);
         }
 
         return $conditionBuilder;
@@ -135,7 +151,7 @@ abstract class AbstractModel implements ModelInterface
     {
         $relationshipNames = $this->getRelationshipNames();
         foreach ($relationshipNames as $relationshipName) {
-            if (array_key_exists($relationshipName, $entity) === false) {
+            if (!isset($entity[$relationshipName])) {
                 continue;
             }
 

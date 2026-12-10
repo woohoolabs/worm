@@ -211,10 +211,11 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         array $entity,
         array $relatedEntity
     ): void {
+        $parentHash = $this->parentModel->getHash($entity);
         $relatedEntityType = $this->getModel()->getTable();
         $relatedEntityHash = $this->getModel()->getHash($relatedEntity);
         $relatedEntityId = $this->getModel()->getId($relatedEntity);
-        if ($relatedEntityHash === "") {
+        if ($relatedEntityHash === "" || $parentHash === "") {
             return;
         }
 
@@ -224,7 +225,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         // Add relationship to the identity map
         $identityMap->addRelatedIdentity(
             $this->parentModel->getTable(),
-            $this->parentModel->getHash($entity),
+            $parentHash,
             $relationshipName,
             $relatedEntityType,
             $relatedEntityHash,

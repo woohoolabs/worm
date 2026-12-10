@@ -7,6 +7,7 @@ namespace WoohooLabs\Worm\Tests\Execution;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use WoohooLabs\Worm\Execution\IdentityMap;
+use WoohooLabs\Worm\Tests\TestDouble\RecordModel;
 
 final class IdentityMapRegressionTest extends TestCase
 {
@@ -22,5 +23,31 @@ final class IdentityMapRegressionTest extends TestCase
 
         self::assertSame($first, $again);
         self::assertSame(["7." => 7], $map->getRelatedIds("parent", "1.", "items"));
+    }
+
+    public function testCompoundIdsAreUnambiguousAndPartialRowsAreNotCached(): void
+    {
+        $model = new RecordModel("item", ["left", "right"]);
+        $first = ["left" => "x.y", "right" => "z\0"];
+        $second = ["left" => "x", "right" => "y.z\0"];
+        self::assertNotSame($model->getHash($first), $model->getHash($second));
+        self::assertSame($model->getHash($first), $model->getHashFromId(["right" => "z\0", "left" => "x.y"]));
+        self::assertSame("", $model->getHashFromId("x"));
+        self::assertSame("", $model->getHash(["left" => "x", "right" => null]));
+        self::assertSame("0.", (new RecordModel("item"))->getHash(["id" => 0]));
+
+        $map = new IdentityMap();
+        $factory = static fn (): stdClass => new stdClass();
+        self::assertNotSame($map->createObject($model, ["left" => "x"], $factory), $map->createObject($model, ["left" => "x"], $factory));
+        self::assertSame([], $map->getMap());
+    }
+
+    public function testExplicitNullRelationshipIsIgnoredDuringHydration(): void
+    {
+        $map = new IdentityMap();
+        $model = new RecordModel("parents");
+        $map->createObject($model, ["id" => 1, "items" => null], static fn (): stdClass => new stdClass());
+        self::assertTrue($map->hasObject("parents", "1."));
+        self::assertSame([], $map->getRelatedIds("parents", "1.", "items"));
     }
 }

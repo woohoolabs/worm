@@ -6,6 +6,7 @@ ADDED:
 
 BC BREAKS:
 
+- Composite identity hashes use length-prefixed components. Regenerate externally stored hashes. By-ID queries require a complete scalar primary key.
 - Require PHP 8.4 or later and Larva 0.8. Update custom model and relationship implementations to match the native method signatures.
 
 CHANGED:
@@ -16,6 +17,7 @@ REMOVED:
 
 FIXED:
 
+- Distinguish composite IDs containing separators and keep rows with incomplete primary keys out of the identity map.
 - Reuse the first hydrated object when a query has already registered its primary key.
 - Skip rows with missing or null keys when matching to-one and to-many relationships.
 

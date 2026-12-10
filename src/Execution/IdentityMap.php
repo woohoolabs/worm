@@ -51,6 +51,10 @@ class IdentityMap
         $type = $model->getTable();
         $hash = $model->getHash($entity);
 
+        if ($hash === "") {
+            return $factory();
+        }
+
         $object = $this->createObjectFromHash($type, $hash, $factory);
 
         $model->addRelationshipsToIdentityMap($this, $entity);
