@@ -58,7 +58,7 @@ class CourseModel extends AbstractModel
     protected function getRelationships(): array
     {
         return [
-            "students" => function (): RelationshipInterface {
+            $this->classes => function (): RelationshipInterface {
                 return $this
                     ->hasMany($this->classModel, $this->classModel->course_id, $this->id, true)
                     ->toRelationship();

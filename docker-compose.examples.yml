@@ -1,47 +1,46 @@
+name: worm-examples
+
 services:
-    worm-examples-nginx:
-        image: nginx:1.17-alpine
-        container_name: worm-examples-nginx
-        networks:
-            - worm-examples
-        volumes:
-            - .:/code
-        ports:
-            - "$HOST_WEB_PORT:80"
-        env_file:
-            - .env
-        command: /code/build/container/nginx/run.sh
-        depends_on:
-            - worm-examples-php-fpm
+  worm-examples-nginx:
+    image: nginx:1.30.8-alpine
+    volumes:
+      - ./examples:/code/examples:ro
+      - ./build/container/nginx/site.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${HOST_WEB_PORT:-8081}:80"
+    depends_on:
+      - worm-examples-php-fpm
 
-    worm-examples-php-fpm:
-        image: woohoolabs/php-fpm:8.6
-        container_name: worm-examples-php-fpm
-        networks:
-            - worm-examples
-        volumes:
-            - .:/code
-        env_file:
-            - .env
-        command: /code/build/container/php-fpm/run.sh
-        depends_on:
-            - worm-examples-mysql
+  worm-examples-php-fpm:
+    image: woohoolabs/php-fpm:8.6
+    volumes:
+      - .:/code:ro
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-db}
+      MYSQL_USER: ${MYSQL_USER:-worm}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-worm}
+    depends_on:
+      worm-examples-mysql:
+        condition: service_healthy
 
-    worm-examples-mysql:
-        image: mysql:8.0
-        container_name: worm-examples-mysql
-        ports:
-            - "$HOST_MYSQL_PORT:3306"
-        networks:
-            - worm-examples
-        volumes:
-            - mysql-data:/var/lib/mysql
-        env_file:
-            - .env
-
-networks:
-    worm-examples:
+  worm-examples-mysql:
+    image: mysql:${MYSQL_VERSION:-8.4}
+    ports:
+      - "127.0.0.1:${HOST_MYSQL_PORT:-3308}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./build/db/db.sql:/docker-entrypoint-initdb.d/worm.sql:ro
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-db}
+      MYSQL_USER: ${MYSQL_USER:-worm}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-worm}
+    healthcheck:
+      test: ["CMD-SHELL", 'mysql --host=127.0.0.1 --user="$${MYSQL_USER}" --password="$${MYSQL_PASSWORD}" "$${MYSQL_DATABASE}" --execute="SELECT 1 FROM students LIMIT 1"']
+      interval: 2s
+      timeout: 5s
+      retries: 60
 
 volumes:
-    mysql-data:
-        driver: local
+  mysql-data:
+    name: ${COMPOSE_PROJECT_NAME}_mysql-${MYSQL_VERSION:-8.4}

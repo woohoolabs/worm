@@ -1,8 +1,35 @@
+name: worm-tests
+
 services:
-    worm-php:
-        image: woohoolabs/php-cli:8.6
-        container_name: worm-php
-        volumes:
-            - .:/code
-        working_dir: /code
-        command: php vendor/bin/phpunit
+  worm-php:
+    image: woohoolabs/php-cli:8.6
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    working_dir: /code
+    volumes:
+      - .:/code
+    environment:
+      COMPOSER_HOME: /tmp/composer
+      # Docker Desktop can report different owners for the mount and its .git directory.
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /code
+      MYSQL_TEST_HOST: worm-test-mysql
+      MYSQL_TEST_PASSWORD: test
+    depends_on:
+      worm-test-mysql:
+        condition: service_healthy
+    command: php vendor/bin/phpunit
+
+  worm-test-mysql:
+    image: mysql:${MYSQL_VERSION:-8.4}
+    environment:
+      MYSQL_DATABASE: probe
+      MYSQL_ROOT_PASSWORD: test
+      MYSQL_ROOT_HOST: "%"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysql", "--host=127.0.0.1", "--user=root", "--password=test", "probe", "--execute=SELECT 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 60

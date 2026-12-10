@@ -19,16 +19,12 @@ use WoohooLabs\Worm\Worm;
 $identityMap = new IdentityMap();
 $worm = new Worm(
     new MySqlPdoConnection(
-        "worm-mysql",
-        (int) getenv("MYSQL_PORT"),
+        "worm-examples-mysql",
+        3306,
         getenv("MYSQL_DATABASE"),
         getenv("MYSQL_USER"),
         getenv("MYSQL_PASSWORD"),
-        "utf8mb4",
-        "utf8mb4_unicode_ci",
-        [],
-        [],
-        true
+        isLogging: true
     ),
     $identityMap
 );

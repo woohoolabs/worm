@@ -1,33 +1,47 @@
-.PHONY: help
+.PHONY: help up down composer-install composer-update test test-down phpstan cs cs-fix qa release
 .DEFAULT_GOAL := help
 $(VERBOSE).SILENT:
+
+export LOCAL_UID := $(shell id -u)
+export LOCAL_GID := $(shell id -g)
+
+PHP = docker compose run --rm --no-deps worm-php
+EXAMPLES = docker compose -f docker-compose.examples.yml
 
 help: ## Print the help screen
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
-up: ## Start the Docker-based web server in order to try out the examples
-	docker compose -f docker-compose.examples.yml stop --timeout=2 && docker compose -f docker-compose.examples.yml up -d
+up: vendor/autoload.php ## Start the web server and database for the examples
+	$(EXAMPLES) up -d --wait
 
-down: ## Stop the Docker-based web server
-	docker compose -f docker-compose.examples.yml stop --timeout=2
+down: ## Stop the examples and keep their data
+	$(EXAMPLES) down
+
+vendor/autoload.php: composer.json composer.lock
+	$(MAKE) composer-install
 
 composer-install: ## Install Composer dependencies
-	docker compose run --rm --no-deps worm-php composer install
+	$(PHP) composer install --no-interaction
+	touch vendor/autoload.php
 
 composer-update: ## Update Composer dependencies
-	docker compose run --rm --no-deps worm-php composer update
+	$(PHP) composer update
 
-test: ## Run PHPUnit for the unit tests
-	docker compose run --rm --no-deps worm-php /bin/sh -c "./vendor/bin/phpunit $(if $(TEST),$(TEST),)"
+test: vendor/autoload.php ## Run the PHPUnit unit and MySQL integration tests
+	docker compose up -d --wait worm-test-mysql
+	$(PHP) php vendor/bin/phpunit $(TEST)
 
-phpstan: ## Run PHPStan to perform static analysis
-	docker compose run --rm --no-deps worm-php /bin/sh -c "./vendor/bin/phpstan analyse --level 8 src tests"
+test-down: ## Stop the local test database
+	docker compose down
 
-cs: ## Run PHP CodeSniffer to detect issues with coding style
-	docker compose run --rm --no-deps worm-php /code/vendor/bin/phpcs --standard=/code/phpcs.xml
+phpstan: vendor/autoload.php ## Run PHPStan to perform static analysis
+	$(PHP) composer phpstan
 
-cs-fix: ## Run PHPCBF to automatically fix issues with coding style
-	docker compose run --rm --no-deps worm-php /code/vendor/bin/phpcbf --standard=/code/phpcs.xml
+cs: vendor/autoload.php ## Run PHP CodeSniffer to detect issues with coding style
+	$(PHP) composer phpcs
+
+cs-fix: vendor/autoload.php ## Run PHPCBF to automatically fix issues with coding style
+	$(PHP) php vendor/bin/phpcbf
 
 qa: test phpstan cs ## Test code quality
 

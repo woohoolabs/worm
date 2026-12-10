@@ -6,10 +6,34 @@ We accept contributions via Pull Requests on [Github](https://github.com/woohool
 
 ## Testing
 
-Run `composer install` and `vendor/bin/phpunit`. To include the MySQL integration
-tests, use a dedicated MySQL 8.0 or later instance with a database named `probe` and set
-`MYSQL_TEST_HOST` and `MYSQL_TEST_PASSWORD` for its `root` account. Set `MYSQL_TEST_PORT` when the server uses a port other than 3306.
-The tests use temporary tables that disappear when their connections close.
+With Docker Compose v2 and Make installed, run these commands from the checkout.
+
+```sh
+make test
+make test TEST=tests/Integration/PersistenceTest.php
+make test MYSQL_VERSION=9.7
+make qa
+make test-down
+```
+
+`make test` installs the locked Composer dependencies, waits for the dedicated
+MySQL database and runs PHPUnit. The database stays available for repeated
+runs until `make test-down`. Local runs use the Woohoo Labs PHP 8.6 images and default to MySQL 8.4. The CI
+matrix covers PHP 8.4, 8.5 and 8.6 with MySQL 8.0, 8.4, 9.7 and 26.10.
+
+To run PHPUnit directly, install dependencies with `composer install` and run
+`vendor/bin/phpunit`. For the integration tests, provide a dedicated MySQL 8.0
+or later instance with a database named `probe`. Set `MYSQL_TEST_HOST` and
+`MYSQL_TEST_PASSWORD` for its `root` account and optionally `MYSQL_TEST_PORT`
+(default `3306`). The tests use temporary tables.
+
+## Running the examples
+
+Run `make up` and open [the example](http://localhost:8081). MySQL loads
+`build/db/db.sql` on first startup. Each MySQL version uses its own example
+data volume, which survives `make down`. The example database is available on
+`127.0.0.1:3308`. Copy `.env.dist` to `.env` to customize the ports, MySQL version
+or initial database credentials.
 
 ## Pull Requests
 
