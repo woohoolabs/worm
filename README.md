@@ -58,6 +58,9 @@ A relationship's limit and offset apply to each parent. When loading several par
 together, Worm fetches the matching rows in one query and slices each group in PHP.
 Specify an order when it matters which children are returned.
 
+A record-only save preserves the hydrated instance. Pass an object to `save()`
+to register that instance, for example when replacing an immutable entity.
+
 ## Examples
 
 Run `make up` from the project directory and open [the example](http://localhost:8081).

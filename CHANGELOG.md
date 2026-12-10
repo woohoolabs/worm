@@ -21,6 +21,7 @@ REMOVED:
 
 FIXED:
 
+- Keep the hydrated object when saving a record without passing a replacement object.
 - Fix `has()` filters on belongs-to and through relationships by matching each foreign key to the referenced table. Eager loading a through relationship returns the target row with its own primary key, even when the junction table also has an `id` column.
 - Apply eager-loading limits and offsets separately to each parent.
 - Preserve the original query when looking up, updating or deleting a record by ID or fetching the first row.

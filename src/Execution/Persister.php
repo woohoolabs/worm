@@ -147,7 +147,9 @@ class Persister
             throw new RuntimeException("Failed to update the record.");
         }
 
-        $this->identityMap->setObject($type, $hash, $entity);
+        if ($entity !== null) {
+            $this->identityMap->setObject($type, $hash, $entity);
+        }
     }
 
     private function doDelete(ModelInterface $model, mixed $id): void

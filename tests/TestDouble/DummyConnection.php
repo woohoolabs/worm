@@ -10,6 +10,11 @@ use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
 
 class DummyConnection implements ConnectionInterface
 {
+    public function __construct(
+        private readonly bool $writeResult = false
+    ) {
+    }
+
     public function fetchAll(string $sql, array $params = []): array
     {
         return [];
@@ -27,7 +32,7 @@ class DummyConnection implements ConnectionInterface
 
     public function execute(string $sql, array $params = []): bool
     {
-        return false;
+        return $this->writeResult;
     }
 
     public function beginTransaction(): bool
