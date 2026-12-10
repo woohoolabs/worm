@@ -16,14 +16,21 @@ use WoohooLabs\Worm\Examples\Infrastructure\Repository\CourseRepository;
 use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Worm;
 
+$database = getenv("MYSQL_DATABASE");
+$user = getenv("MYSQL_USER");
+$password = getenv("MYSQL_PASSWORD");
+if ($database === false || $user === false || $password === false) {
+    throw new RuntimeException("Set MYSQL_DATABASE, MYSQL_USER and MYSQL_PASSWORD to run the example.");
+}
+
 $identityMap = new IdentityMap();
 $worm = new Worm(
     new MySqlPdoConnection(
         "worm-examples-mysql",
         3306,
-        getenv("MYSQL_DATABASE"),
-        getenv("MYSQL_USER"),
-        getenv("MYSQL_PASSWORD"),
+        $database,
+        $user,
+        $password,
         isLogging: true
     ),
     $identityMap
@@ -51,7 +58,11 @@ echo "Memory usage: " . (memory_get_peak_usage() / 1024 / 1024) . " MB";
 echo "<h1>Courses:</h1>";
 
 // Modify some attributes of the first course
-$firstCourse = $courses[0];
+$firstCourse = $courses[0] ?? null;
+if ($firstCourse === null) {
+    echo "No courses in room 1.</pre>";
+    return;
+}
 $firstCourse->setName("Operating Systems Architecture 2");
 $firstCourse->setDescription("Very advanced topics");
 

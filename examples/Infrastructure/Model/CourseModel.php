@@ -10,11 +10,17 @@ use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 
 class CourseModel extends AbstractModel
 {
+    /** @var 'id' */
     public string $id = "id";
+    /** @var 'name' */
     public string $name = "name";
+    /** @var 'description' */
     public string $description = "description";
+    /** @var 'credit' */
     public string $credit = "credit";
+    /** @var 'language' */
     public string $language = "language";
+    /** @var 'classes' */
     public string $classes = "classes";
     public ClassModel $classModel;
 
@@ -39,6 +45,7 @@ class CourseModel extends AbstractModel
         return $this->classModel;
     }
 
+    /** @return array<string, int|string> */
     public function mapCourse(Course $course): array
     {
         return [

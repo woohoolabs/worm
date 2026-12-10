@@ -11,6 +11,16 @@ use WoohooLabs\Worm\Execution\IdentityMap;
 
 use function array_map;
 
+/**
+ * @phpstan-import-type StudentRow from StudentFactory
+ * @phpstan-type ClassRow array{
+ *     id: int|numeric-string,
+ *     room_id: int|numeric-string,
+ *     teacher_id: int|numeric-string,
+ *     datetime: string,
+ *     students?: array<StudentRow>,
+ * }
+ */
 class ClassFactory extends AbstractFactory
 {
     private ClassModel $model;
@@ -24,6 +34,7 @@ class ClassFactory extends AbstractFactory
     }
 
     /**
+     * @param array<ClassRow> $entities
      * @return SchoolClass[]
      */
     public function createClasses(array $entities): array
@@ -36,6 +47,7 @@ class ClassFactory extends AbstractFactory
         );
     }
 
+    /** @param ClassRow $entity */
     public function createClass(array $entity): SchoolClass
     {
         $factory = function () use ($entity): SchoolClass {
@@ -48,6 +60,6 @@ class ClassFactory extends AbstractFactory
             );
         };
 
-        return $this->createObject($this->model, $entity, $factory);
+        return $this->createObject(SchoolClass::class, $this->model, $entity, $factory);
     }
 }

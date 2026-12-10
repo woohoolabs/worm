@@ -18,19 +18,24 @@ abstract class AbstractFactory
     }
 
     /**
+     * @param class-string<T> $class
      * @param array<string, mixed> $entity
-     * @param callable(): object $factory
+     * @param callable(): T $factory
+     * @return T
+     *
+     * @template T of object
      */
-    protected function createObject(ModelInterface $model, array $entity, callable $factory): object
+    protected function createObject(string $class, ModelInterface $model, array $entity, callable $factory): object
     {
         if ($model->getId($entity) === null) {
             throw new LogicException("The ID of the record must be present!");
         }
 
-        return $this->identityMap->createObject(
-            $model,
-            $entity,
-            $factory
-        );
+        $object = $this->identityMap->createObject($model, $entity, $factory);
+        if (!$object instanceof $class) {
+            throw new LogicException("Expected a managed instance of " . $class . ".");
+        }
+
+        return $object;
     }
 }

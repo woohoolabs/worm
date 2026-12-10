@@ -10,6 +10,7 @@ use WoohooLabs\Worm\Examples\Infrastructure\Model\CourseModel;
 use WoohooLabs\Worm\Query\ConditionBuilder;
 use WoohooLabs\Worm\Worm;
 
+/** @phpstan-import-type CourseRow from CourseFactory */
 class CourseRepository extends AbstractRepository
 {
     private CourseModel $model;
@@ -27,6 +28,7 @@ class CourseRepository extends AbstractRepository
      */
     public function getCoursesInRoom(int $roomNumber): array
     {
+        /** @var array<CourseRow> $courses */
         $courses = $this->worm
             ->query($this->model)
             ->withAllTransitiveRelationships()
