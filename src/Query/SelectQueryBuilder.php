@@ -207,17 +207,19 @@ class SelectQueryBuilder
         return $this->executor->getParams($this->queryBuilder);
     }
 
-    private function getModelRelationships(ModelInterface $model): array
+    private function getModelRelationships(ModelInterface $model, array $ancestors = []): array
     {
         $result = [];
+        $ancestors[$model::class][$model->getTable()] = true;
 
         foreach ($model->getRelationshipNames() as $relationshipName) {
-            $relationship = $model->getRelationship($relationshipName);
-
-            if ($relationship->getModel()->getRelationshipNames() === []) {
+            $related = $model
+                ->getRelationship($relationshipName)
+                ->getModel();
+            if (isset($ancestors[$related::class][$related->getTable()]) || $related->getRelationshipNames() === []) {
                 $result[] = $relationshipName;
             } else {
-                $result[$relationshipName] = $this->getModelRelationships($relationship->getModel());
+                $result[$relationshipName] = $this->getModelRelationships($related, $ancestors);
             }
         }
 

@@ -23,6 +23,7 @@ REMOVED:
 
 FIXED:
 
+- Stop transitive eager loading after the first repeated model on each path, including self-references and bidirectional relationships.
 - Invalidate every owned relationship pointing to the former foreign-key value when a child is moved or reloaded.
 - Forget incoming references on deletion or eviction so an old owner cannot delete another row that reused the same primary key.
 - Keep the hydrated object when saving a record without passing a replacement object.
