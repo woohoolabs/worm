@@ -52,8 +52,8 @@ class BelongsToOneRelationship extends AbstractRelationship
                         $this->foreignKey,
                         "=",
                         $this->referencedKey,
-                        $this->relatedModel->getTable(),
-                        $this->parentModel->getTable()
+                        $this->parentModel->getTable(),
+                        $this->relatedModel->getTable()
                     )
             );
     }

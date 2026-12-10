@@ -11,6 +11,8 @@ use WoohooLabs\Worm\Model\ModelInterface;
 
 class HasManyThroughRelationship extends AbstractRelationship
 {
+    private const string PARENT_KEY = "__worm_junction_parent";
+
     public function __construct(
         ModelInterface $parentModel,
         private readonly string $referencedKey1,
@@ -35,7 +37,7 @@ class HasManyThroughRelationship extends AbstractRelationship
 
         return $queryBuilder
             ->selectColumn("*", $this->relatedModel->getTable())
-            ->selectColumn("*", $this->junctionModel->getTable())
+            ->selectColumn($this->foreignKey1, $this->junctionModel->getTable(), self::PARENT_KEY)
             ->from($this->relatedModel->getTable())
             ->join($this->junctionModel->getTable())
             ->on(
@@ -65,18 +67,21 @@ class HasManyThroughRelationship extends AbstractRelationship
             ->on(
                 ConditionBuilder::create()
                     ->columnToColumn(
-                        $this->foreignKey1,
-                        "=",
-                        $this->referencedKey1,
-                        $this->junctionModel->getTable(),
-                        $this->parentModel->getTable()
-                    )
-                    ->columnToColumn(
                         $this->foreignKey2,
                         "=",
                         $this->referencedKey2,
                         $this->junctionModel->getTable(),
                         $this->relatedModel->getTable()
+                    )
+            )
+            ->addWhereGroup(
+                ConditionBuilder::create()
+                    ->columnToColumn(
+                        $this->foreignKey1,
+                        "=",
+                        $this->referencedKey1,
+                        $this->junctionModel->getTable(),
+                        $this->parentModel->getTable()
                     )
             );
     }
@@ -91,9 +96,10 @@ class HasManyThroughRelationship extends AbstractRelationship
             $entities,
             $relationshipName,
             $relatedEntities,
-            $this->foreignKey1,
+            self::PARENT_KEY,
             $this->referencedKey1,
-            $identityMap
+            $identityMap,
+            true
         );
     }
 

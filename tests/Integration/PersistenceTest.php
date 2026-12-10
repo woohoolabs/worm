@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use WoohooLabs\Larva\Connection\MySqlPdoConnection;
 use WoohooLabs\Worm\Execution\IdentityMap;
+use WoohooLabs\Worm\Query\ConditionBuilder;
 use WoohooLabs\Worm\Tests\TestDouble\RecordModel;
 use WoohooLabs\Worm\Worm;
 
@@ -238,5 +239,25 @@ final class PersistenceTest extends TestCase
             ->withRelationships(["filtered"]);
         self::assertSame([10], array_column($query->fetchById(1)["filtered"], "id"));
         self::assertSame([20], array_column($query->fetchById(2)["filtered"], "id"));
+    }
+
+    public function testThroughRelationshipKeepsTargetIdsAndCorrelatesHas(): void
+    {
+        $this->connection->execute("CREATE TEMPORARY TABLE links (id INT PRIMARY KEY, owner INT, item INT)");
+        $this->connection->execute("INSERT INTO links VALUES (99, 1, 20)");
+        $rows = $this->worm
+            ->query($this->parent)
+            ->withRelationships(["linked"])
+            ->where(
+                ConditionBuilder::create($this->parent)
+                    ->has(
+                        "linked",
+                        ConditionBuilder::create()
+                            ->columnToValue("id", "=", 20, "items")
+                    )
+            )
+            ->fetchAll();
+
+        self::assertSame([["id" => 1, "linked" => [["id" => 20, "parent_id" => 2]]]], $rows);
     }
 }

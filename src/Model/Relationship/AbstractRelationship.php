@@ -185,9 +185,10 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         array $relatedEntities,
         string $foreignKey,
         string $field,
-        IdentityMap $identityMap
+        IdentityMap $identityMap,
+        bool $removeGroupingKey = false
     ): array {
-        $relatedEntityMap = $this->groupRelatedRows($relatedEntities, $foreignKey, count($entities) > 1);
+        $relatedEntityMap = $this->groupRelatedRows($relatedEntities, $foreignKey, count($entities) > 1, $removeGroupingKey);
 
         foreach ($entities as $key => $entity) {
             // Check if the entity has related entities
@@ -246,7 +247,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         );
     }
 
-    private function groupRelatedRows(array $rows, string $field, bool $batched): array
+    private function groupRelatedRows(array $rows, string $field, bool $batched, bool $removeGroupingKey = false): array
     {
         $groups = [];
         foreach ($rows as $row) {
@@ -255,6 +256,9 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
             }
 
             $key = $row[$field];
+            if ($removeGroupingKey) {
+                unset($row[$field]);
+            }
             $groups[$key][] = $row;
         }
 
