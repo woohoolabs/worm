@@ -26,6 +26,7 @@ REMOVED:
 
 FIXED:
 
+- Retain explicitly assigned objects when marking them managed and keep factory calls with an empty identity independent.
 - Check ownership in the DELETE itself so a stale collection cannot remove a row moved by another writer.
 - Stop transitive eager loading after the first repeated model on each path, including self-references and bidirectional relationships.
 - Invalidate every owned relationship pointing to the former foreign-key value when a child is moved or reloaded.

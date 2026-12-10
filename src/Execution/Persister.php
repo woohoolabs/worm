@@ -164,10 +164,6 @@ class Persister
         $type = $model->getTable();
         $id = $model->getId($record);
 
-        if ($this->identityMap->getState($type, $hash) !== IdentityMap::STATE_MANAGED) {
-            return;
-        }
-
         $query = UpdateQueryBuilder::create()
             ->table($model->getTable())
             ->setValues($record)

@@ -72,12 +72,11 @@ class IdentityMap
      */
     public function createObjectFromHash(string $type, string $hash, callable $factory): mixed
     {
-        $object = $this->getObject($type, $hash);
-        if ($object !== null) {
-            return $object;
+        if ($hash === "") {
+            return $factory();
         }
 
-        $object = $factory();
+        $object = $this->getObject($type, $hash) ?? $factory();
         $this->addIdentity($type, $hash, $object);
 
         return $object;
@@ -90,13 +89,9 @@ class IdentityMap
 
     public function addIdentity(string $type, string $hash, mixed $object = null): void
     {
-        if ($this->getState($type, $hash) === self::STATE_MANAGED) {
-            $this->identityMap[$type]["ids"][$hash][2] ??= $object;
-
-            return;
-        }
-
-        $this->identityMap[$type]["ids"][$hash] = [self::STATE_MANAGED, [], $object];
+        $this->identityMap[$type]["ids"][$hash] ??= [self::STATE_MANAGED, [], null];
+        $this->identityMap[$type]["ids"][$hash][0] = self::STATE_MANAGED;
+        $this->identityMap[$type]["ids"][$hash][2] ??= $object;
     }
 
     /** @return self::STATE_* */
@@ -112,7 +107,6 @@ class IdentityMap
     /** @param self::STATE_* $state */
     public function setState(string $type, string $hash, int $state): void
     {
-        $this->identityMap[$type]["ids"][$hash] ??= [self::STATE_NEW, [], null];
         if ($state === self::STATE_DELETED) {
             $this->removeIdentity($type, $hash);
             $this->identityMap[$type]["ids"][$hash] = [self::STATE_DELETED, [], null];
@@ -120,6 +114,7 @@ class IdentityMap
             return;
         }
 
+        $this->identityMap[$type]["ids"][$hash] ??= [self::STATE_NEW, [], null];
         $this->identityMap[$type]["ids"][$hash][0] = $state;
     }
 

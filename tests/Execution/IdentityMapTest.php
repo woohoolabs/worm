@@ -32,4 +32,36 @@ class IdentityMapTest extends TestCase
 
         self::assertSame($result, $identityMap->createObjectFromHash("datasets", "123", static fn (): array => []));
     }
+
+    public function testManagingANewInstanceRetainsTheExplicitlyAssignedObject(): void
+    {
+        $map = new IdentityMap();
+        $object = new stdClass();
+        $map->setObject("items", "7.", $object);
+        $map->setState("items", "7.", IdentityMap::STATE_NEW);
+        $result = $map->createObjectFromHash("items", "7.", static function (): never {
+            self::fail("The preassigned object should be retained.");
+        });
+        self::assertSame($object, $result);
+        self::assertSame(IdentityMap::STATE_MANAGED, $map->getState("items", "7."));
+    }
+
+    public function testDirectFactoriesWithoutAnIdentityAreIndependent(): void
+    {
+        $map = new IdentityMap();
+        $factory = static fn (): stdClass => new stdClass();
+        self::assertNotSame($map->createObjectFromHash("items", "", $factory), $map->createObjectFromHash("items", "", $factory));
+        self::assertSame([], $map->getMap());
+    }
+
+    public function testRemovingAnUnknownLinkIsIdempotent(): void
+    {
+        $map = new IdentityMap();
+        $map->removeRelatedIdentity("owners", "1.", "others", "7.");
+        self::assertSame([], $map->getMap());
+        $map->addRelatedIdentity("owners", "1.", "items", "items", "7.", 7);
+        $before = $map->getMap();
+        $map->removeRelatedIdentity("owners", "1.", "others", "7.");
+        self::assertSame($before, $map->getMap());
+    }
 }
