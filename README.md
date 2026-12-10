@@ -70,6 +70,12 @@ Collection replacement runs inside a Worm transaction. Orphan deletion checks
 the owner in the database. Start an enclosing transaction through Worm to group
 several saves, and let exceptions propagate to roll them all back.
 
+Query builders for bulk inserts, updates, deletes and truncation execute SQL
+directly. After bulk or external writes, call `$worm->getIdentityMap()->clear()`
+and reload the records you intend to change. Worm uses a managed primary key
+to choose an update, and treats an unknown key as an insert. A save with a
+database-generated key requires a reload before Worm can track that row.
+
 ## Examples
 
 Run `make up` from the project directory and open [the example](http://localhost:8081).

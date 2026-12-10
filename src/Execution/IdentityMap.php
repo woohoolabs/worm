@@ -197,6 +197,12 @@ class IdentityMap
         );
     }
 
+    public function clear(): void
+    {
+        $this->identityMap = [];
+        $this->incoming = [];
+    }
+
     /** @return array<string, TableIdentities> */
     public function getMap(): array
     {

@@ -64,4 +64,18 @@ class IdentityMapTest extends TestCase
         $map->removeRelatedIdentity("owners", "1.", "others", "7.");
         self::assertSame($before, $map->getMap());
     }
+
+    public function testClearingTheMapStartsANewIdentityScope(): void
+    {
+        $map = new IdentityMap();
+        $old = new stdClass();
+        $map->addIdentity("items", "7.", $old);
+        $map->setState("items", "8.", IdentityMap::STATE_DELETED);
+        $map->addRelatedIdentity("parents", "1.", "items", "items", "7.", 7, ["parent_id" => 1]);
+        $map->clear();
+        self::assertSame([], $map->getMap());
+        self::assertSame(IdentityMap::STATE_NEW, $map->getState("items", "8."));
+        self::assertSame([], $map->getRelatedIds("parents", "1.", "items"));
+        self::assertNotSame($old, $map->createObjectFromHash("items", "7.", static fn (): stdClass => new stdClass()));
+    }
 }

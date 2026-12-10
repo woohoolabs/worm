@@ -2,6 +2,7 @@
 
 ADDED:
 
+- Add `IdentityMap::clear()` to start a new identity scope after bulk SQL or between jobs in a long-running process.
 - Test on PHP 8.4, 8.5 and 8.6 with PHPUnit 13.
 
 BC BREAKS:
