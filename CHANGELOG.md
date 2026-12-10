@@ -1,3 +1,9 @@
+## Unreleased
+
+ADDED:
+
+- Add array PHPDoc types for model records, relationship data, query parameters, identity map entries and unit-of-work operations.
+
 ## 0.8.0 - 2026-12-10
 
 ADDED:
