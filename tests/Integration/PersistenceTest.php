@@ -285,4 +285,12 @@ final class PersistenceTest extends TestCase
         $this->worm->saveRelatedEntities($this->parent, "items", $parent, [], []);
         self::assertSame(2, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
     }
+
+    public function testCollectionCanBindTheOwnerAsPartOfACompositeChildKey(): void
+    {
+        $this->connection->execute("CREATE TEMPORARY TABLE members (parent_id INT, id INT, PRIMARY KEY (parent_id, id))");
+        $this->worm->saveRelatedEntities($this->parent, "members", ["id" => 1], [["id" => 7]], []);
+        $this->worm->saveRelatedEntities($this->parent, "members", ["id" => 1], [["id" => 7]], []);
+        self::assertSame([["parent_id" => 1, "id" => 7]], $this->connection->fetchAll("SELECT * FROM members"));
+    }
 }

@@ -37,6 +37,9 @@ final class RecordModel extends AbstractModel
             "items" => fn (): RelationshipInterface => $this
                 ->hasMany(new self("items"), "parent_id", "id", true)
                 ->toRelationship(),
+            "members" => fn (): RelationshipInterface => $this
+                ->hasMany(new self("members", ["parent_id", "id"]), "parent_id", "id")
+                ->toRelationship(),
             "notes" => fn (): RelationshipInterface => $this
                 ->hasMany(new self("notes"), "parent_id", "id")
                 ->toRelationship(),

@@ -52,12 +52,65 @@ class Persister
         array $relatedRecord,
         ?object $relatedEntity
     ): void {
+        $this->persistRelatedRecord($model, $relationship, $record, $relatedRecord, $relatedEntity);
+    }
+
+    /**
+     * @param array<object|null> $relatedObjects
+     */
+    public function saveRelatedEntities(
+        ModelInterface $model,
+        string $relationship,
+        array $record,
+        array $relatedRecords,
+        array $relatedObjects
+    ): void {
+        $association = $model->getRelationship($relationship);
+        if ($association instanceof HasManyThroughRelationship || $association instanceof BelongsToOneRelationship) {
+            throw new LogicException("A shared relationship cannot own the records removed from a collection.");
+        }
+        $relatedModel = $association->getModel();
+
+        $relatedHashes = [];
+        foreach ($relatedRecords as $key => $relatedRecord) {
+            $relatedObject = $relatedObjects[$key] ?? null;
+
+            $relatedHash = $this->persistRelatedRecord($model, $relationship, $record, $relatedRecord, $relatedObject);
+            $relatedHashes[$relatedHash] = true;
+        }
+
+        $type = $model->getTable();
+        $hash = $model->getHash($record);
+
+        $deletedIds = array_diff_key($this->identityMap->getRelatedIds($type, $hash, $relationship), $relatedHashes);
+
+        foreach ($deletedIds as $deletedHash => $deletedId) {
+            $this->delete($relatedModel, $deletedId);
+            $this->identityMap->removeRelatedIdentity($type, $hash, $relationship, (string) $deletedHash);
+        }
+    }
+
+    public function getIdentityMap(): IdentityMap
+    {
+        return $this->identityMap;
+    }
+
+    private function persistRelatedRecord(
+        ModelInterface $model,
+        string $relationship,
+        array $record,
+        array $relatedRecord,
+        ?object $relatedEntity
+    ): string {
         $type = $model->getTable();
         $hash = $model->getHash($record);
 
         $association = $model->getRelationship($relationship);
         if ($association instanceof HasManyThroughRelationship) {
             throw new LogicException("Save junction records through the junction model.");
+        }
+        if ($association instanceof HasOneRelationship) {
+            $relatedRecord = $association->bindOwner($record, $relatedRecord);
         }
         $relatedModel = $association->getModel();
         $relatedType = $relatedModel->getTable();
@@ -79,50 +132,8 @@ class Persister
             $relatedId,
             $association instanceof HasOneRelationship ? $association->getOwnerKey($record) : []
         );
-    }
 
-    /**
-     * @param array<object|null> $relatedObjects
-     */
-    public function saveRelatedEntities(
-        ModelInterface $model,
-        string $relationship,
-        array $record,
-        array $relatedRecords,
-        array $relatedObjects
-    ): void {
-        $association = $model->getRelationship($relationship);
-        if ($association instanceof HasManyThroughRelationship || $association instanceof BelongsToOneRelationship) {
-            throw new LogicException("A shared relationship cannot own the records removed from a collection.");
-        }
-        $relatedModel = $association->getModel();
-
-        $relatedIds = [];
-        foreach ($relatedRecords as $key => $relatedRecord) {
-            $relatedObject = $relatedObjects[$key] ?? null;
-
-            $this->saveRelatedEntity($model, $relationship, $record, $relatedRecord, $relatedObject);
-            $relatedIds[] = $relatedModel->getId($relatedRecord);
-        }
-
-        $type = $model->getTable();
-        $hash = $model->getHash($record);
-
-        $relatedHashes = [];
-        foreach ($relatedIds as $relatedId) {
-            $relatedHashes[$relatedModel->getHashFromId($relatedId)] = true;
-        }
-        $deletedIds = array_diff_key($this->identityMap->getRelatedIds($type, $hash, $relationship), $relatedHashes);
-
-        foreach ($deletedIds as $deletedHash => $deletedId) {
-            $this->delete($relatedModel, $deletedId);
-            $this->identityMap->removeRelatedIdentity($type, $hash, $relationship, (string) $deletedHash);
-        }
-    }
-
-    public function getIdentityMap(): IdentityMap
-    {
-        return $this->identityMap;
+        return $relatedHash;
     }
 
     private function insert(ModelInterface $model, array $record, ?object $entity): void

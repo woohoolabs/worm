@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Model\Relationship;
 
+use InvalidArgumentException;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Model\ModelInterface;
+
+use function array_key_exists;
+use function is_int;
 
 class HasOneRelationship extends AbstractRelationship
 {
@@ -29,6 +33,25 @@ class HasOneRelationship extends AbstractRelationship
     public function getOwnerKey(array $parent): array
     {
         return isset($parent[$this->referencedKey]) ? [$this->foreignKey => $parent[$this->referencedKey]] : [];
+    }
+
+    public function bindOwner(array $parent, array $child): array
+    {
+        $key = $parent[$this->referencedKey] ?? null;
+        if ($key === null) {
+            throw new InvalidArgumentException("The parent record must contain the referenced key " . $this->referencedKey . ".");
+        }
+
+        if (array_key_exists($this->foreignKey, $child)) {
+            $foreignKey = $child[$this->foreignKey];
+            if ((is_int($foreignKey) ? (string) $foreignKey : $foreignKey) !== (is_int($key) ? (string) $key : $key)) {
+                throw new InvalidArgumentException("The child foreign key " . $this->foreignKey . " does not match the parent.");
+            }
+        }
+
+        $child[$this->foreignKey] = $key;
+
+        return $child;
     }
 
     public function getQueryBuilder(array $entities): SelectQueryBuilderInterface

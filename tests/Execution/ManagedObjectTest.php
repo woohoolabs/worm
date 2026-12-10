@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests\Execution;
 
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use WoohooLabs\Worm\Execution\IdentityMap;
@@ -52,5 +53,23 @@ final class ManagedObjectTest extends TestCase
         $object = new stdClass();
         $this->persister->save($this->model, ["id" => 7], $object);
         self::assertSame($object, $this->map->getObject("items", "7."));
+    }
+
+    public function testWrongOwnerCannotAttachAnExistingChild(): void
+    {
+        $parent = new RecordModel("parents");
+        $this->map->addIdentity("items", "7.");
+        $this->expectException(InvalidArgumentException::class);
+        try {
+            $this->persister->saveRelatedEntity($parent, "items", ["id" => 1], ["id" => 7, "parent_id" => 2], null);
+        } finally {
+            self::assertSame([], $this->map->getRelatedIds("parents", "1.", "items"));
+        }
+    }
+
+    public function testEquivalentIntegerAndStringForeignKeysCanBeSaved(): void
+    {
+        $this->persister->saveRelatedEntity(new RecordModel("parents"), "items", ["id" => 1], ["id" => 7, "parent_id" => "1"], null);
+        self::assertTrue($this->map->hasRelatedIdentity("parents", "1.", "items", "7."));
     }
 }
