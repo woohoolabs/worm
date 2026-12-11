@@ -59,6 +59,10 @@ Use `$work->delete($model, $id)` to queue deletion of a managed record.
 Start a fresh unit after every flush attempt, including a failure. The immediate
 `$worm->save()` and `$worm->delete()` methods remain available.
 
+Use `$work->enqueue($operation)` for a conditional write that must run alongside model operations.
+The closure receives the same Worm instance during `flush()`. Throw an exception if the write
+condition fails. Worm skips the remaining operations and rolls the transaction back.
+
 ## Advanced Usage
 
 A rollback restores the identity map, including the objects and relationships it held

@@ -48,6 +48,18 @@ final class UnitOfWork
         $this->enqueue(static fn (Worm $worm) => $worm->delete($model, $id));
     }
 
+    /**
+     * Queue a persistence operation to run on this Worm instance during flush, in registration order.
+     * Throwing aborts the remaining operations and rolls the transaction back.
+     *
+     * @param Closure(Worm): void $operation
+     */
+    public function enqueue(Closure $operation): void
+    {
+        $this->ensureOpen();
+        $this->operations[] = $operation;
+    }
+
     public function flush(): void
     {
         $this->ensureOpen();
@@ -62,13 +74,6 @@ final class UnitOfWork
                 $operation($this->worm);
             }
         });
-    }
-
-    /** @param Closure(Worm): void $operation */
-    private function enqueue(Closure $operation): void
-    {
-        $this->ensureOpen();
-        $this->operations[] = $operation;
     }
 
     /** @phpstan-assert !null $this->operations */

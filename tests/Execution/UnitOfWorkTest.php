@@ -40,6 +40,37 @@ final class UnitOfWorkTest extends TestCase
         $work->flush();
     }
 
+    public function testCustomOperationCanRejectAndRollBackEarlierModelWrites(): void
+    {
+        $map = new IdentityMap();
+        $worm = new Worm(new DummyConnection(true), $map);
+        $work = $worm->newUnitOfWork();
+        $model = new RecordModel("items");
+        $entity = new stdClass();
+        $work->save($model, ["id" => 1], $entity);
+        $work->enqueue(static function (Worm $writer) use ($worm, $entity): void {
+            self::assertSame($worm, $writer);
+            self::assertSame($entity, $writer->getIdentityMap()->getObject("items", "1."));
+
+            throw new RuntimeException("Conditional write failed.");
+        });
+        $work->enqueue(static function (): void {
+            self::fail("Operations after the failure must not run.");
+        });
+
+        self::assertSame([], $map->getMap());
+        try {
+            $work->flush();
+            self::fail("The failed condition must abort the flush.");
+        } catch (RuntimeException $exception) {
+            self::assertSame("Conditional write failed.", $exception->getMessage());
+        }
+        self::assertSame([], $map->getMap());
+
+        $this->expectException(LogicException::class);
+        $work->flush();
+    }
+
     public function testFailedWorkCannotBeReplayed(): void
     {
         $worm = new Worm(new DummyConnection(), new IdentityMap());

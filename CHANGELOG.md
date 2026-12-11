@@ -1,3 +1,9 @@
+## Unreleased
+
+ADDED:
+
+- Expose `UnitOfWork::enqueue()` to run a custom write in the same transaction as the queued model operations. Throwing from the callback rolls back the unit of work.
+
 ## 0.8.2 - 2026-12-11
 
 FIXED:
