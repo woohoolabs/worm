@@ -138,16 +138,16 @@ class Worm
     /**
      * @param array<object|null> $relatedEntities
      * @param array<string, mixed> $record
-     * @param array<array<string, mixed>> $relatedRecord
+     * @param array<array<string, mixed>> $relatedRecords
      */
     public function saveRelatedEntities(
         ModelInterface $model,
         string $relationship,
         array $record,
-        array $relatedRecord,
+        array $relatedRecords,
         array $relatedEntities
     ): void {
-        $save = fn () => $this->persister->saveRelatedEntities($model, $relationship, $record, $relatedRecord, $relatedEntities);
+        $save = fn () => $this->persister->saveRelatedEntities($model, $relationship, $record, $relatedRecords, $relatedEntities);
         if ($this->transactionSnapshot !== null) {
             $save();
         } else {

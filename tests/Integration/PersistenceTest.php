@@ -88,7 +88,7 @@ final class PersistenceTest extends TestCase
             ->query($this->item)
             ->fetchById(20);
         self::assertArrayHasKey("items", $row);
-        $this->worm->saveRelatedEntities($this->parent, "items", $row, $row["items"], []);
+        $this->worm->saveRelatedEntities($this->parent, "items", $row, relatedRecords: $row["items"], relatedEntities: []);
 
         foreach ($this->connection->getLog() as $entry) {
             self::assertFalse(str_starts_with($entry["sql"], "DELETE"));

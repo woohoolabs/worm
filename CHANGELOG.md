@@ -1,3 +1,9 @@
+## Unreleased
+
+FIXED:
+
+- Rename the fourth parameter of `Worm::saveRelatedEntities()` to `$relatedRecords` to match `UnitOfWork::saveRelatedEntities()`. Update named calls from `relatedRecord:` to `relatedRecords:`. Positional calls are unaffected.
+
 ## 0.8.1 - 2026-12-10
 
 ADDED:

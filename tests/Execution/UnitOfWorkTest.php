@@ -25,7 +25,7 @@ final class UnitOfWorkTest extends TestCase
         $record = ["id" => 1];
         $entity = new stdClass();
         $work->save($parent, $record, $entity);
-        $work->saveRelatedEntities($parent, "items", $record, [["id" => 10]]);
+        $work->saveRelatedEntities($parent, "items", $record, relatedRecords: [["id" => 10]]);
         $work->save(new RecordModel("notes"), ["id" => 2]);
         $work->delete(new RecordModel("notes"), 2);
         $record["id"] = 9;
