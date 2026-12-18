@@ -63,6 +63,39 @@ Use `$work->enqueue($operation)` for a conditional write that must run alongside
 The closure receives the same Worm instance during `flush()`. Throw an exception if the write
 condition fails. Worm skips the remaining operations and rolls the transaction back.
 
+### Optimistic concurrency
+
+Use an integer column such as `version INT NOT NULL` on the aggregate root.
+Insert a new record with an explicit initial version using `save()`. Return
+that version to the editor and keep it for the next update or deletion.
+
+```php
+$work = $worm->newUnitOfWork();
+$work->updateVersioned($teamModel, $teamRecord, $expectedVersion, entity: $team);
+$work->saveRelatedEntities($teamModel, "members", $teamRecord, $memberRecords, $members);
+$work->flush();
+```
+
+Queue the root first, including for edits that change only children.
+`updateVersioned()` matches the complete primary key and the expected version
+in one UPDATE and increments the version by one. The record may omit the
+version column. If present, it must already hold the next integer version.
+The input array and object are never modified. The identity map replaces the
+cached object with the supplied object or evicts the old object when omitted.
+`deleteVersioned($model, $id, $expectedVersion)` applies the same condition
+to a DELETE. Both methods accept `versionColumn: "revision"` for a custom
+column and can also be called directly on `$worm`.
+
+A missing or stale row throws `WoohooLabs\Worm\VersionConflict` even if
+the row was never loaded into the identity map. A conflict during `flush()`
+rolls back earlier writes and skips the rest. Reload the current state and
+resolve conflicts before retrying. All writers of a versioned aggregate must
+participate. Ordinary `save()` and `delete()` remain unconditional.
+
+Use transactional tables. Worm checks the affected row count returned by
+Larva’s `executeStatement()` without a second query. Standalone calls open a
+transaction when the caller has none.
+
 ## Advanced Usage
 
 A rollback restores the identity map, including the objects and relationships it held

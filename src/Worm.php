@@ -147,12 +147,33 @@ class Worm
         array $relatedRecords,
         array $relatedEntities
     ): void {
-        $save = fn () => $this->persister->saveRelatedEntities($model, $relationship, $record, $relatedRecords, $relatedEntities);
+        $this->writeAtomically(fn () => $this->persister->saveRelatedEntities($model, $relationship, $record, $relatedRecords, $relatedEntities));
+    }
+
+    /** @param callable(): void $save */
+    private function writeAtomically(callable $save): void
+    {
         if ($this->transactionSnapshot !== null) {
             $save();
         } else {
             $this->transaction($save);
         }
+    }
+
+    /** @param array<string, mixed> $record */
+    public function updateVersioned(
+        ModelInterface $model,
+        array $record,
+        int $expectedVersion,
+        string $versionColumn = "version",
+        ?object $entity = null
+    ): void {
+        $this->writeAtomically(fn () => $this->persister->updateVersioned($model, $record, $expectedVersion, $versionColumn, $entity));
+    }
+
+    public function deleteVersioned(ModelInterface $model, mixed $id, int $expectedVersion, string $versionColumn = "version"): void
+    {
+        $this->writeAtomically(fn () => $this->persister->deleteVersioned($model, $id, $expectedVersion, $versionColumn));
     }
 
     public function delete(ModelInterface $model, mixed $id): void

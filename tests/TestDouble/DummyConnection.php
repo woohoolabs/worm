@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests\TestDouble;
 
+use RuntimeException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Driver\DriverInterface;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
@@ -43,6 +44,15 @@ class DummyConnection implements ConnectionInterface
     public function execute(string $sql, array $params = []): bool
     {
         return $this->writeResult;
+    }
+
+    public function executeStatement(string $sql, array $params = []): int
+    {
+        if ($this->writeResult === false) {
+            throw new RuntimeException("Write failed.");
+        }
+
+        return 1;
     }
 
     public function beginTransaction(): bool

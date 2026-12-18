@@ -1,3 +1,13 @@
+## Unreleased
+
+ADDED:
+
+- Add optimistic updates and deletions to Worm and UnitOfWork. A stale or missing row throws VersionConflict and aborts a queued flush.
+
+CHANGED:
+
+- Require Larva 0.9 for affected row counts on versioned writes. Custom connections must implement `executeStatement()`.
+
 ## 0.9.0 - 2026-12-11
 
 ADDED:

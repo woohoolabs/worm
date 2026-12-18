@@ -43,6 +43,22 @@ final class UnitOfWork
         $this->enqueue(static fn (Worm $worm) => $worm->saveRelatedEntities($model, $relationship, $record, $relatedRecords, $relatedEntities));
     }
 
+    /** @param array<string, mixed> $record */
+    public function updateVersioned(
+        ModelInterface $model,
+        array $record,
+        int $expectedVersion,
+        string $versionColumn = "version",
+        ?object $entity = null
+    ): void {
+        $this->enqueue(static fn (Worm $worm) => $worm->updateVersioned($model, $record, $expectedVersion, $versionColumn, $entity));
+    }
+
+    public function deleteVersioned(ModelInterface $model, mixed $id, int $expectedVersion, string $versionColumn = "version"): void
+    {
+        $this->enqueue(static fn (Worm $worm) => $worm->deleteVersioned($model, $id, $expectedVersion, $versionColumn));
+    }
+
     public function delete(ModelInterface $model, mixed $id): void
     {
         $this->enqueue(static fn (Worm $worm) => $worm->delete($model, $id));

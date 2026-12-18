@@ -13,6 +13,7 @@ use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 use WoohooLabs\Worm\Query\ConditionBuilder;
 use WoohooLabs\Worm\Tests\TestDouble\RecordModel;
+use WoohooLabs\Worm\VersionConflict;
 use WoohooLabs\Worm\Worm;
 
 use function array_column;
@@ -390,5 +391,68 @@ final class PersistenceTest extends TestCase
                     ->getMap()
             );
         }
+    }
+
+    public function testTwoEditorsCannotReplaceOrDeleteTheSameVersion(): void
+    {
+        $this->connection->execute("ALTER TABLE items ADD version INT NOT NULL DEFAULT 1");
+        $other = new Worm($this->connection, new IdentityMap());
+        $original = $other->query($this->item)->fetchById(10);
+        self::assertArrayHasKey("version", $original);
+        $this->worm->updateVersioned($this->item, ["id" => 10, "parent_id" => 2], 1);
+
+        foreach (["update", "delete"] as $operation) {
+            try {
+                if ($operation === "update") {
+                    $other->updateVersioned($this->item, ["id" => 10, "parent_id" => 1], $original["version"]);
+                } else {
+                    $other->deleteVersioned($this->item, 10, $original["version"]);
+                }
+                self::fail("A stale write must fail.");
+            } catch (VersionConflict $exception) {
+                self::assertSame("items", $exception->table);
+                self::assertSame(1, $exception->expectedVersion);
+            }
+        }
+        self::assertSame(2, $this->connection->fetchColumn("SELECT version FROM items WHERE id = 10"));
+        self::assertSame(2, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
+        $other->deleteVersioned($this->item, 10, 2);
+        self::assertSame(0, $this->connection->fetchColumn("SELECT COUNT(*) FROM items WHERE id = 10"));
+
+        $this->expectException(VersionConflict::class);
+        $this->worm->updateVersioned($this->item, ["id" => 10], 2);
+    }
+
+    public function testAStaleParentRollsBackTheWholeUnitAndRestoresTheIdentityMap(): void
+    {
+        $this->connection->execute("ALTER TABLE parents ADD version INT NOT NULL DEFAULT 2");
+        $record = $this->worm->query($this->parent)->withRelationships(["items"])->fetchById(1);
+        $before = $this->worm->getIdentityMap()->getMap();
+        $work = $this->worm->newUnitOfWork();
+        $work->deleteVersioned($this->parent, 2, 2);
+        $work->updateVersioned($this->parent, ["id" => 1], 1);
+        $work->saveRelatedEntities($this->parent, "items", $record, []);
+        try {
+            $work->flush();
+            self::fail("The stale parent must abort flush.");
+        } catch (VersionConflict) {
+            self::assertSame($before, $this->worm->getIdentityMap()->getMap());
+            self::assertSame(2, $this->connection->fetchColumn("SELECT COUNT(*) FROM parents"));
+            self::assertSame(2, $this->connection->fetchColumn("SELECT COUNT(*) FROM items"));
+        }
+    }
+
+    public function testCompositeKeysAndCustomVersionsApplyToOneRow(): void
+    {
+        $this->connection->execute("CREATE TEMPORARY TABLE scores (team INT, member_id INT, revision INT, PRIMARY KEY (team, member_id)) ENGINE=InnoDB");
+        $this->connection->execute("INSERT INTO scores VALUES (1, 1, 0), (1, 2, 0), (2, 1, 0)");
+        $model = new RecordModel("scores", ["team", "member_id"]);
+        $id = ["team" => 1, "member_id" => 1];
+        $work = $this->worm->newUnitOfWork();
+        $work->updateVersioned($model, $id + ["revision" => 1], 0, "revision");
+        $work->flush();
+        self::assertSame([1, 0, 0], array_column($this->connection->fetchAll("SELECT revision FROM scores ORDER BY team, member_id"), "revision"));
+        $this->worm->deleteVersioned($model, $id, 1, "revision");
+        self::assertSame(2, $this->connection->fetchColumn("SELECT COUNT(*) FROM scores"));
     }
 }

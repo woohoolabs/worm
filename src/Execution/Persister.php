@@ -16,10 +16,16 @@ use WoohooLabs\Worm\Model\ModelInterface;
 use WoohooLabs\Worm\Model\Relationship\BelongsToOneRelationship;
 use WoohooLabs\Worm\Model\Relationship\HasManyThroughRelationship;
 use WoohooLabs\Worm\Model\Relationship\HasOneRelationship;
+use WoohooLabs\Worm\VersionConflict;
 
 use function array_diff_key;
+use function array_key_exists;
 use function array_keys;
 use function array_values;
+use function preg_match;
+use function strcasecmp;
+
+use const PHP_INT_MAX;
 
 class Persister
 {
@@ -39,6 +45,82 @@ class Persister
             $this->update($model, $record, $hash, $entity);
         } else {
             $this->insert($model, $record, $entity);
+        }
+    }
+
+    /** @param array<string, mixed> $record */
+    public function updateVersioned(
+        ModelInterface $model,
+        array $record,
+        int $expectedVersion,
+        string $versionColumn,
+        ?object $entity
+    ): void {
+        $this->validateVersion($model, $expectedVersion, $versionColumn);
+        if ($expectedVersion === PHP_INT_MAX) {
+            throw new InvalidArgumentException("The version cannot be incremented.");
+        }
+        $nextVersion = $expectedVersion + 1;
+        if (array_key_exists($versionColumn, $record) && $record[$versionColumn] !== $nextVersion) {
+            throw new InvalidArgumentException("The record version must advance exactly once.");
+        }
+        $record[$versionColumn] = $nextVersion;
+        $type = $model->getTable();
+        $hash = $model->getHash($record);
+        $condition = $model->createConditionBuilder($model->getId($record));
+        $condition->and()->columnToValue($versionColumn, "=", $expectedVersion);
+
+        $query = UpdateQueryBuilder::create()
+            ->table($type)
+            ->setValues($record)
+            ->where($condition);
+        $affectedRows = $query->executeStatement($this->connection);
+        $this->ensureVersionMatched($type, $expectedVersion, $affectedRows);
+
+        $this->identityMap->observeRecord($type, $hash, $record);
+        $this->identityMap->addIdentity($type, $hash);
+        $this->identityMap->setObject($type, $hash, $entity);
+    }
+
+    public function deleteVersioned(ModelInterface $model, mixed $id, int $expectedVersion, string $versionColumn): void
+    {
+        $this->validateVersion($model, $expectedVersion, $versionColumn);
+        $type = $model->getTable();
+        $condition = $model->createConditionBuilder($id);
+        $condition->and()->columnToValue($versionColumn, "=", $expectedVersion);
+
+        $query = DeleteQueryBuilder::create()
+            ->from($type)
+            ->where($condition);
+        $affectedRows = $query->executeStatement($this->connection);
+        $this->ensureVersionMatched($type, $expectedVersion, $affectedRows);
+
+        $model->cascadeDelete($this, $id);
+        $this->identityMap->setState($type, $model->getHashFromId($id), IdentityMap::STATE_DELETED);
+    }
+
+    private function validateVersion(ModelInterface $model, int $expectedVersion, string $versionColumn): void
+    {
+        if ($expectedVersion < 0) {
+            throw new InvalidArgumentException("The expected version must be non-negative.");
+        }
+        if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $versionColumn) !== 1) {
+            throw new InvalidArgumentException("The version column must be an unqualified identifier.");
+        }
+        foreach ($model->getPrimaryKeys() as $key) {
+            if (strcasecmp($versionColumn, $key) === 0) {
+                throw new InvalidArgumentException("The version cannot be part of the primary key.");
+            }
+        }
+    }
+
+    private function ensureVersionMatched(string $table, int $expectedVersion, int $affectedRows): void
+    {
+        if ($affectedRows === 0) {
+            throw new VersionConflict($table, $expectedVersion);
+        }
+        if ($affectedRows !== 1) {
+            throw new RuntimeException("Expected exactly one affected row for a versioned write.");
         }
     }
 
