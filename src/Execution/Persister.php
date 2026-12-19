@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
+use WoohooLabs\Larva\Connection\UpdateRowCountMode;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilder;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
@@ -16,6 +17,7 @@ use WoohooLabs\Worm\Model\ModelInterface;
 use WoohooLabs\Worm\Model\Relationship\BelongsToOneRelationship;
 use WoohooLabs\Worm\Model\Relationship\HasManyThroughRelationship;
 use WoohooLabs\Worm\Model\Relationship\HasOneRelationship;
+use WoohooLabs\Worm\RecordNotUpdated;
 use WoohooLabs\Worm\VersionConflict;
 
 use function array_diff_key;
@@ -36,15 +38,16 @@ class Persister
     }
 
     /** @param array<string, mixed> $record */
-    public function save(ModelInterface $model, array $record, ?object $entity): void
+    public function save(ModelInterface $model, array $record, ?object $entity, bool $trackChanges = true): void
     {
         $type = $model->getTable();
         $hash = $model->getHash($record);
 
-        if ($this->identityMap->getState($type, $hash) === IdentityMap::STATE_MANAGED) {
-            $this->update($model, $record, $hash, $entity);
+        $state = $this->identityMap->getState($type, $hash);
+        if ($state === IdentityMap::STATE_MANAGED || $state === IdentityMap::STATE_UNKNOWN) {
+            $this->update($model, $record, $hash, $entity, $trackChanges);
         } else {
-            $this->insert($model, $record, $entity);
+            $this->insert($model, $record, $entity, $trackChanges);
         }
     }
 
@@ -54,7 +57,8 @@ class Persister
         array $record,
         int $expectedVersion,
         string $versionColumn,
-        ?object $entity
+        ?object $entity,
+        bool $trackChanges = true
     ): void {
         $this->validateVersion($model, $expectedVersion, $versionColumn);
         if ($expectedVersion === PHP_INT_MAX) {
@@ -72,11 +76,12 @@ class Persister
 
         $query = UpdateQueryBuilder::create()
             ->table($type)
-            ->setValues($record)
+            ->setValues($this->identityMap->getChangedColumns($model, $hash, $record, $versionColumn, $expectedVersion, $trackChanges))
             ->where($condition);
         $affectedRows = $query->executeStatement($this->connection);
         $this->ensureVersionMatched($type, $expectedVersion, $affectedRows);
 
+        $this->identityMap->acceptUpdate($type, $hash, $record, $versionColumn, $expectedVersion, $trackChanges);
         $this->identityMap->observeRecord($type, $hash, $record);
         $this->identityMap->addIdentity($type, $hash);
         $this->identityMap->setObject($type, $hash, $entity);
@@ -138,9 +143,10 @@ class Persister
         string $relationship,
         array $record,
         array $relatedRecord,
-        ?object $relatedEntity
+        ?object $relatedEntity,
+        bool $trackChanges = true
     ): void {
-        $this->persistRelatedRecord($model, $relationship, $record, $relatedRecord, $relatedEntity);
+        $this->persistRelatedRecord($model, $relationship, $record, $relatedRecord, $relatedEntity, $trackChanges);
     }
 
     /**
@@ -153,7 +159,8 @@ class Persister
         string $relationship,
         array $record,
         array $relatedRecords,
-        array $relatedObjects
+        array $relatedObjects,
+        bool $trackChanges = true
     ): void {
         $association = $model->getRelationship($relationship);
         if ($association instanceof HasManyThroughRelationship || $association instanceof BelongsToOneRelationship) {
@@ -165,7 +172,7 @@ class Persister
         foreach ($relatedRecords as $key => $relatedRecord) {
             $relatedObject = $relatedObjects[$key] ?? null;
 
-            $relatedHash = $this->persistRelatedRecord($model, $relationship, $record, $relatedRecord, $relatedObject);
+            $relatedHash = $this->persistRelatedRecord($model, $relationship, $record, $relatedRecord, $relatedObject, $trackChanges);
             $relatedHashes[$relatedHash] = true;
         }
 
@@ -198,7 +205,8 @@ class Persister
         string $relationship,
         array $record,
         array $relatedRecord,
-        ?object $relatedEntity
+        ?object $relatedEntity,
+        bool $trackChanges
     ): string {
         $type = $model->getTable();
         $hash = $model->getHash($record);
@@ -219,7 +227,7 @@ class Persister
             throw new InvalidArgumentException("A relationship requires complete primary keys on both records.");
         }
 
-        $this->save($relatedModel, $relatedRecord, $relatedEntity);
+        $this->save($relatedModel, $relatedRecord, $relatedEntity, $trackChanges);
 
         $this->identityMap->addRelatedIdentity(
             $type,
@@ -235,7 +243,7 @@ class Persister
     }
 
     /** @param array<string, mixed> $record */
-    private function insert(ModelInterface $model, array $record, ?object $entity): void
+    private function insert(ModelInterface $model, array $record, ?object $entity, bool $trackChanges): void
     {
         $query = InsertQueryBuilder::create()
             ->into($model->getTable())
@@ -248,30 +256,70 @@ class Persister
 
         $type = $model->getTable();
         $hash = $model->getHash($record);
-        if ($hash !== "") {
-            $this->identityMap->addIdentity($type, $hash, $entity);
+        if ($hash === "") {
+            // A generated key must be read back before tracking this row. Other identities are unaffected.
+            return;
         }
+
+        $this->identityMap->addIdentity($type, $hash, $entity);
+        $this->identityMap->rememberRecord($type, $hash, $record, $trackChanges);
     }
 
     /** @param array<string, mixed> $record */
-    private function update(ModelInterface $model, array $record, string $hash, ?object $entity): void
+    private function update(ModelInterface $model, array $record, string $hash, ?object $entity, bool $trackChanges): void
     {
         $type = $model->getTable();
         $id = $model->getId($record);
 
-        $query = UpdateQueryBuilder::create()
-            ->table($model->getTable())
-            ->setValues($record)
-            ->where($model->createConditionBuilder($id));
+        $changes = $this->identityMap->getChangedColumns($model, $hash, $record, trackChanges: $trackChanges);
+        if ($changes !== []) {
+            $query = UpdateQueryBuilder::create()
+                ->table($type)
+                ->setValues($changes)
+                ->where($model->createConditionBuilder($id));
 
-        if ($query->execute($this->connection) === false) {
-            throw new RuntimeException("Failed to update the record.");
+            if ($this->identityMap->getState($type, $hash) === IdentityMap::STATE_UNKNOWN) {
+                if ($query->executeStatement($this->connection) === 0) {
+                    $this->ensureUpdateMatched($model, $id);
+                }
+                $this->identityMap->addIdentity($type, $hash);
+            } elseif ($query->execute($this->connection) === false) {
+                throw new RuntimeException("Failed to update the record.");
+            }
+
+            $this->identityMap->acceptUpdate($type, $hash, $record, trackChanges: $trackChanges);
+            $this->identityMap->observeRecord($type, $hash, $record);
         }
 
-        $this->identityMap->observeRecord($type, $hash, $record);
-        if ($entity !== null) {
+        if ($changes !== [] || $entity !== null) {
             $this->identityMap->setObject($type, $hash, $entity);
         }
+    }
+
+    private function ensureUpdateMatched(ModelInterface $model, mixed $id): void
+    {
+        if (
+            $this->connection->getUpdateRowCountMode() === UpdateRowCountMode::MatchedRows ||
+            $this->getCurrentRow($model, $id, $model->getPrimaryKeys()) === null
+        ) {
+            throw new RecordNotUpdated($model->getTable());
+        }
+    }
+
+    /**
+     * A plain read can return an earlier snapshot after a concurrent delete or ownership change.
+     *
+     * @param array<string> $columns
+     * @return array<string, mixed>|null
+     */
+    private function getCurrentRow(ModelInterface $model, mixed $id, array $columns): ?array
+    {
+        $query = SelectQueryBuilder::create()
+            ->selectColumns($columns)
+            ->from($model->getTable())
+            ->where($model->createConditionBuilder($id));
+
+        return $this->connection->fetchCurrentRows($query)[0] ?? null;
     }
 
     /** @param array<string, mixed> $ownerKey */
@@ -280,7 +328,8 @@ class Persister
         $type = $model->getTable();
         $hash = $model->getHashFromId($id);
 
-        if ($this->identityMap->getState($type, $hash) !== IdentityMap::STATE_MANAGED) {
+        $state = $this->identityMap->getState($type, $hash);
+        if ($state !== IdentityMap::STATE_MANAGED && $state !== IdentityMap::STATE_UNKNOWN) {
             return;
         }
 
@@ -294,19 +343,13 @@ class Persister
             ->from($model->getTable())
             ->where($condition);
 
-        if ($query->execute($this->connection) === false) {
-            throw new RuntimeException("Failed to delete the record.");
-        }
-
-        // Larva returns execution success even when the ownership predicate matched zero rows.
-        if ($ownerKey !== []) {
-            $remaining = SelectQueryBuilder::create()
-                ->selectColumns(array_keys($ownerKey))
-                ->from($type)
-                ->where($model->createConditionBuilder($id))
-                ->lockForUpdate()
-                ->fetchAll($this->connection);
-            foreach ($remaining as $row) {
+        $affectedRows = $query->executeStatement($this->connection);
+        if ($affectedRows === 0 && $ownerKey !== []) {
+            // A surviving child has moved to another owner. Its cached object still refers to the old one.
+            $row = $this->getCurrentRow($model, $id, array_keys($ownerKey));
+            if ($row !== null) {
+                $this->identityMap->setObject($type, $hash, null);
+                $this->identityMap->rememberRecord($type, $hash, $row);
                 $this->identityMap->observeRecord($type, $hash, $row);
 
                 return;

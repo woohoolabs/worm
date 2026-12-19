@@ -252,7 +252,11 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
             return;
         }
 
-        // Add related entity to the identity map
+        // A parent factory may be hydrating rows from before a bulk write.
+        if ($identityMap->getState($relatedEntityType, $relatedEntityHash) === IdentityMap::STATE_UNKNOWN) {
+            return;
+        }
+
         $identityMap->addIdentity($relatedEntityType, $relatedEntityHash);
 
         // Add relationship to the identity map

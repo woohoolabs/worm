@@ -13,7 +13,6 @@ use WoohooLabs\Worm\Examples\Infrastructure\Model\ClassStudentModel;
 use WoohooLabs\Worm\Examples\Infrastructure\Model\CourseModel;
 use WoohooLabs\Worm\Examples\Infrastructure\Model\StudentModel;
 use WoohooLabs\Worm\Examples\Infrastructure\Repository\CourseRepository;
-use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Worm;
 
 $database = getenv("MYSQL_DATABASE");
@@ -23,8 +22,8 @@ if ($database === false || $user === false || $password === false) {
     throw new RuntimeException("Set MYSQL_DATABASE, MYSQL_USER and MYSQL_PASSWORD to run the example.");
 }
 
-$identityMap = new IdentityMap();
-$worm = new Worm(
+// Only changed course and class columns are written during the example transaction.
+$worm = Worm::create(
     new MySqlPdoConnection(
         "worm-examples-mysql",
         3306,
@@ -33,8 +32,9 @@ $worm = new Worm(
         $password,
         isLogging: true
     ),
-    $identityMap
+    trackChanges: true
 );
+$identityMap = $worm->getIdentityMap();
 
 // Create models
 $studentModel = new StudentModel();
@@ -70,6 +70,13 @@ $firstCourse->setDescription("Very advanced topics");
 //$firstCourse->removeClass(1);
 
 $courseRepository->save($firstCourse);
+
+// The example repository rolls the transaction back to keep the fixtures reusable.
+foreach ($worm->getConnection()->getLog() as $query) {
+    if (str_starts_with(ltrim($query["sql"]), "UPDATE")) {
+        echo htmlspecialchars($query["sql"]) . "\n";
+    }
+}
 
 print_r($courseRepository->getCoursesInRoom(1));
 

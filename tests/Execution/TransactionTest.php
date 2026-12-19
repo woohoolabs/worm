@@ -9,6 +9,7 @@ use RuntimeException;
 use stdClass;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Worm\Execution\IdentityMap;
+use WoohooLabs\Worm\Tests\TestDouble\RecordModel;
 use WoohooLabs\Worm\Worm;
 
 final class TransactionTest extends TestCase
@@ -31,7 +32,7 @@ final class TransactionTest extends TestCase
         });
     }
 
-    public function testFailedCommitRollsBackAndRestoresObjectIdentity(): void
+    public function testFailedCommitRestoresTheRecordButDetachesMutableObjects(): void
     {
         $connection = $this->createMock(ConnectionInterface::class);
         $connection
@@ -45,15 +46,22 @@ final class TransactionTest extends TestCase
             ->expects(self::once())
             ->method("rollback")
             ->willReturn(true);
-        $map = new IdentityMap();
+        $map = new IdentityMap(trackChanges: true);
         $object = new stdClass();
+        $object->name = "old";
         $map->addIdentity("items", "7.", $object);
+        $map->rememberRecord("items", "7.", ["id" => 7, "name" => "old"]);
         $worm = new Worm($connection, $map);
         $this->expectExceptionMessage("Failed to commit");
         try {
-            $worm->transaction(static fn () => $map->clear());
+            $worm->transaction(static function () use ($map, $object): void {
+                $object->name = "changed";
+                $map->clear();
+            });
         } finally {
-            self::assertSame($object, $map->getObject("items", "7."));
+            self::assertSame(IdentityMap::STATE_MANAGED, $map->getState("items", "7."));
+            self::assertNull($map->getObject("items", "7."));
+            self::assertSame([], $map->getChangedColumns(new RecordModel("items"), "7.", ["id" => 7, "name" => "old"]));
         }
     }
 

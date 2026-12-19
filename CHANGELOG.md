@@ -2,18 +2,27 @@
 
 ADDED:
 
+- Opt in to change tracking with `Worm::create($connection, trackChanges: true)`. Ordinary saves skip unchanged rows and update only changed or unknown columns, including owned collections in a unit of work.
+- Bypass tracking for a single query with `withoutChangeTracking()` or a single save with `trackChanges: false`. Use `forgetSnapshots()` to discard comparison values without detaching objects.
+- Track versioned updates against the expected revision while preserving the root version check and increment. Rollback restores the original snapshots.
 - Extend `AbstractTypedModel` and declare `getColumnTypes()` to customize comparisons. `AbstractModel` and unmapped columns use `ColumnType::Strict` for strict comparison.
+- Use the Larva connection's column value normalizer for comparisons, including `UuidString` for textual UUIDs and `NeverEquivalent` for explicitly supplied fields.
 
 CHANGED:
 
 - **Breaking change.** Direct implementations of `ModelInterface` must add `getColumnType(string $column): ColumnType` using `WoohooLabs\Larva\Type\ColumnType`. Extending `AbstractModel` provides the default.
 - Require Larva 0.10 for column comparisons, current reads and UPDATE row counts.
+- Skip the existence check for invalidated records when updates count matching rows. Delegate current reads, including ownership checks, to the writer connection.
+- Invalidate affected identities after successful bulk writes and custom unit-of-work operations. Declare `affectedTables` on `enqueue()` to narrow invalidation. Hydrating a previously fetched row cannot restore an invalidated identity. An update of a missing invalidated row raises `RecordNotUpdated`.
 
 REMOVED:
 
 DEPRECATED:
 
 FIXED:
+
+- Evict moved children from the object cache when an ownership check prevents deletion. Skip the follow-up read on a successful delete.
+- Evict cached objects after array-only updates and rollback. Rollback restores original column snapshots and relationships without reusing mutated PHP objects.
 
 ## 0.10.0 - 2026-12-19
 

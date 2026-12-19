@@ -26,14 +26,15 @@ final class ManagedObjectTest extends TestCase
         $this->model = new RecordModel("items");
     }
 
-    public function testArrayOnlySavePreservesTheHydratedObject(): void
+    public function testArrayOnlyUpdateEvictsTheStaleObject(): void
     {
         $object = new stdClass();
         $this->map->addIdentity("items", "7.", $object);
-        $this->persister->save($this->model, ["id" => 7], null);
-        self::assertSame($object, $this->map->createObjectFromHash("items", "7.", static function (): never {
-            self::fail("A saved record must retain its hydrated instance.");
-        }));
+        $this->persister->save($this->model, ["id" => 7, "name" => "updated"], null);
+        self::assertNull($this->map->getObject("items", "7."));
+        self::assertSame(IdentityMap::STATE_MANAGED, $this->map->getState("items", "7."));
+        $replacement = new stdClass();
+        self::assertSame($replacement, $this->map->createObjectFromHash("items", "7.", static fn () => $replacement));
     }
 
     public function testExplicitReplacementCanRepresentAnImmutableEntity(): void

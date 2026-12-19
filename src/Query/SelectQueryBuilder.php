@@ -12,6 +12,7 @@ use WoohooLabs\Worm\Model\ModelInterface;
 class SelectQueryBuilder
 {
     private LarvaSelectQueryBuilder $queryBuilder;
+    private bool $trackChanges = true;
     /** @var array<array-key, string|array<mixed>> */
     private array $relationships = [];
 
@@ -56,6 +57,13 @@ class SelectQueryBuilder
     public function distinct(bool $isDistinct = true): SelectQueryBuilder
     {
         $this->queryBuilder->distinct($isDistinct);
+
+        return $this;
+    }
+
+    public function withoutChangeTracking(): SelectQueryBuilder
+    {
+        $this->trackChanges = false;
 
         return $this;
     }
@@ -173,7 +181,7 @@ class SelectQueryBuilder
             ->addWhereGroup($this->model->createConditionBuilder($id))
             ->limit(1);
 
-        return $this->executor->fetchOne($this->model, $query, $this->relationships);
+        return $this->executor->fetchOne($this->model, $query, $this->relationships, $this->trackChanges);
     }
 
     /** @return array<string, mixed> */
@@ -182,13 +190,13 @@ class SelectQueryBuilder
         $query = clone $this->queryBuilder;
         $query->limit(1);
 
-        return $this->executor->fetchOne($this->model, $query, $this->relationships);
+        return $this->executor->fetchOne($this->model, $query, $this->relationships, $this->trackChanges);
     }
 
     /** @return array<array<string, mixed>> */
     public function fetchAll(): array
     {
-        return $this->executor->fetchAll($this->model, $this->queryBuilder, $this->relationships);
+        return $this->executor->fetchAll($this->model, $this->queryBuilder, $this->relationships, $this->trackChanges);
     }
 
     public function fetchColumn(): mixed

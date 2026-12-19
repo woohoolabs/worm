@@ -23,9 +23,9 @@ final class UnitOfWork
     }
 
     /** @param array<string, mixed> $record */
-    public function save(ModelInterface $model, array $record, ?object $entity = null): void
+    public function save(ModelInterface $model, array $record, ?object $entity = null, bool $trackChanges = true): void
     {
-        $this->enqueue(static fn (Worm $worm) => $worm->save($model, $record, $entity));
+        $this->queue(static fn (Worm $worm) => $worm->save($model, $record, $entity, $trackChanges));
     }
 
     /**
@@ -38,9 +38,10 @@ final class UnitOfWork
         string $relationship,
         array $record,
         array $relatedRecords,
-        array $relatedEntities = []
+        array $relatedEntities = [],
+        bool $trackChanges = true
     ): void {
-        $this->enqueue(static fn (Worm $worm) => $worm->saveRelatedEntities($model, $relationship, $record, $relatedRecords, $relatedEntities));
+        $this->queue(static fn (Worm $worm) => $worm->saveRelatedEntities($model, $relationship, $record, $relatedRecords, $relatedEntities, $trackChanges));
     }
 
     /** @param array<string, mixed> $record */
@@ -49,19 +50,20 @@ final class UnitOfWork
         array $record,
         int $expectedVersion,
         string $versionColumn = "version",
-        ?object $entity = null
+        ?object $entity = null,
+        bool $trackChanges = true
     ): void {
-        $this->enqueue(static fn (Worm $worm) => $worm->updateVersioned($model, $record, $expectedVersion, $versionColumn, $entity));
+        $this->queue(static fn (Worm $worm) => $worm->updateVersioned($model, $record, $expectedVersion, $versionColumn, $entity, $trackChanges));
     }
 
     public function deleteVersioned(ModelInterface $model, mixed $id, int $expectedVersion, string $versionColumn = "version"): void
     {
-        $this->enqueue(static fn (Worm $worm) => $worm->deleteVersioned($model, $id, $expectedVersion, $versionColumn));
+        $this->queue(static fn (Worm $worm) => $worm->deleteVersioned($model, $id, $expectedVersion, $versionColumn));
     }
 
     public function delete(ModelInterface $model, mixed $id): void
     {
-        $this->enqueue(static fn (Worm $worm) => $worm->delete($model, $id));
+        $this->queue(static fn (Worm $worm) => $worm->delete($model, $id));
     }
 
     /**
@@ -69,8 +71,27 @@ final class UnitOfWork
      * Throwing aborts the remaining operations and rolls the transaction back.
      *
      * @param Closure(Worm): void $operation
+     * @param list<string>|null $affectedTables Tables written outside Worm, null for all or [] for none.
      */
-    public function enqueue(Closure $operation): void
+    public function enqueue(Closure $operation, ?array $affectedTables = null): void
+    {
+        $this->queue(static function (Worm $worm) use ($operation, $affectedTables): void {
+            $operation($worm);
+            $map = $worm->getIdentityMap();
+            if ($affectedTables === null) {
+                $map->invalidate();
+
+                return;
+            }
+
+            foreach ($affectedTables as $table) {
+                $map->invalidate($table);
+            }
+        });
+    }
+
+    /** @param Closure(Worm): void $operation */
+    private function queue(Closure $operation): void
     {
         $this->ensureOpen();
         $this->operations[] = $operation;

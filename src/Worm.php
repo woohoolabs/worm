@@ -8,6 +8,7 @@ use LogicException;
 use RuntimeException;
 use Throwable;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
+use WoohooLabs\Larva\Connection\UpdateRowCountMode;
 use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Execution\Persister;
 use WoohooLabs\Worm\Execution\QueryExecutor;
@@ -23,6 +24,11 @@ class Worm
     private ?IdentityMap $transactionSnapshot = null;
     private readonly QueryExecutor $queryExecutor;
     private readonly Persister $persister;
+
+    public static function create(ConnectionInterface $connection, bool $trackChanges = false): self
+    {
+        return new self($connection, new IdentityMap($trackChanges, $connection->getColumnValueNormalizer()));
+    }
 
     public function __construct(
         private readonly ConnectionInterface $connection,
@@ -116,9 +122,19 @@ class Worm
     }
 
     /** @param array<string, mixed> $record */
-    public function save(ModelInterface $model, array $record, ?object $entity): void
+    public function save(ModelInterface $model, array $record, ?object $entity, bool $trackChanges = true): void
     {
-        $this->persister->save($model, $record, $entity);
+        // Only changed-row counts can require a second statement to verify the update.
+        if (
+            $this->getIdentityMap()->getState($model->getTable(), $model->getHash($record)) === IdentityMap::STATE_UNKNOWN &&
+            $this->connection->getUpdateRowCountMode() === UpdateRowCountMode::ChangedRows
+        ) {
+            $this->writeAtomically(fn () => $this->persister->save($model, $record, $entity, $trackChanges));
+
+            return;
+        }
+
+        $this->persister->save($model, $record, $entity, $trackChanges);
     }
 
     /**
@@ -130,9 +146,10 @@ class Worm
         string $relationship,
         array $record,
         array $relatedRecord,
-        ?object $relatedEntity
+        ?object $relatedEntity,
+        bool $trackChanges = true
     ): void {
-        $this->persister->saveRelatedEntity($model, $relationship, $record, $relatedRecord, $relatedEntity);
+        $this->writeAtomically(fn () => $this->persister->saveRelatedEntity($model, $relationship, $record, $relatedRecord, $relatedEntity, $trackChanges));
     }
 
     /**
@@ -145,9 +162,10 @@ class Worm
         string $relationship,
         array $record,
         array $relatedRecords,
-        array $relatedEntities
+        array $relatedEntities,
+        bool $trackChanges = true
     ): void {
-        $this->writeAtomically(fn () => $this->persister->saveRelatedEntities($model, $relationship, $record, $relatedRecords, $relatedEntities));
+        $this->writeAtomically(fn () => $this->persister->saveRelatedEntities($model, $relationship, $record, $relatedRecords, $relatedEntities, $trackChanges));
     }
 
     /** @param callable(): void $save */
@@ -166,9 +184,10 @@ class Worm
         array $record,
         int $expectedVersion,
         string $versionColumn = "version",
-        ?object $entity = null
+        ?object $entity = null,
+        bool $trackChanges = true
     ): void {
-        $this->writeAtomically(fn () => $this->persister->updateVersioned($model, $record, $expectedVersion, $versionColumn, $entity));
+        $this->writeAtomically(fn () => $this->persister->updateVersioned($model, $record, $expectedVersion, $versionColumn, $entity, $trackChanges));
     }
 
     public function deleteVersioned(ModelInterface $model, mixed $id, int $expectedVersion, string $versionColumn = "version"): void

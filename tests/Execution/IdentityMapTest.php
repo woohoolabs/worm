@@ -46,6 +46,18 @@ class IdentityMapTest extends TestCase
         self::assertSame(IdentityMap::STATE_MANAGED, $map->getState("items", "7."));
     }
 
+    public function testReusingAHashCannotRestoreAnInvalidatedObject(): void
+    {
+        $map = new IdentityMap();
+        $map->addIdentity("items", "7.", new stdClass());
+        $map->invalidate("items");
+        $object = new stdClass();
+
+        self::assertSame($object, $map->createObjectFromHash("items", "7.", static fn () => $object));
+        self::assertSame(IdentityMap::STATE_UNKNOWN, $map->getState("items", "7."));
+        self::assertFalse($map->hasObject("items", "7."));
+    }
+
     public function testDirectFactoriesWithoutAnIdentityAreIndependent(): void
     {
         $map = new IdentityMap();
