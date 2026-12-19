@@ -45,7 +45,14 @@ class DummyConnection implements ConnectionInterface
     }
 
     /** @param array<mixed> $params */
-    public function execute(string $sql, array $params = []): bool
+    public function execute(string $sql, array $params = []): void
+    {
+        if ($this->writeResult === false) {
+            throw new RuntimeException("Write failed.");
+        }
+    }
+
+    public function tryExecute(string $sql, array $params = []): bool
     {
         return $this->writeResult;
     }
@@ -69,19 +76,16 @@ class DummyConnection implements ConnectionInterface
         return $query->fetchAll($this);
     }
 
-    public function beginTransaction(): bool
+    public function beginTransaction(): void
     {
-        return true;
     }
 
-    public function commit(): bool
+    public function commit(): void
     {
-        return true;
     }
 
-    public function rollback(): bool
+    public function rollback(): void
     {
-        return true;
     }
 
     public function getLastInsertedId(?string $name = null): string

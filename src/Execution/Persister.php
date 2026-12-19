@@ -250,9 +250,7 @@ class Persister
             ->columns(array_keys($record))
             ->values(array_values($record));
 
-        if ($query->execute($this->connection) === false) {
-            throw new RuntimeException("Failed to insert the record.");
-        }
+        $query->execute($this->connection);
 
         $type = $model->getTable();
         $hash = $model->getHash($record);
@@ -283,8 +281,8 @@ class Persister
                     $this->ensureUpdateMatched($model, $id);
                 }
                 $this->identityMap->addIdentity($type, $hash);
-            } elseif ($query->execute($this->connection) === false) {
-                throw new RuntimeException("Failed to update the record.");
+            } else {
+                $query->execute($this->connection);
             }
 
             $this->identityMap->acceptUpdate($type, $hash, $record, trackChanges: $trackChanges);

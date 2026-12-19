@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm;
 
 use LogicException;
-use RuntimeException;
 use Throwable;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Connection\UpdateRowCountMode;
@@ -90,27 +89,20 @@ class Worm
         if ($this->transactionSnapshot !== null) {
             throw new LogicException("Nested transactions are not supported.");
         }
-        if ($this->connection->beginTransaction() === false) {
-            throw new RuntimeException("Failed to begin the transaction.");
-        }
 
+        $this->connection->beginTransaction();
         $this->transactionSnapshot = clone $this->getIdentityMap();
     }
 
     public function commit(): void
     {
-        if ($this->connection->commit() === false) {
-            throw new RuntimeException("Failed to commit the transaction.");
-        }
-
+        $this->connection->commit();
         $this->transactionSnapshot = null;
     }
 
     public function rollback(): void
     {
-        if ($this->connection->rollback() === false) {
-            throw new RuntimeException("Failed to roll back the transaction.");
-        }
+        $this->connection->rollback();
 
         $snapshot = $this->transactionSnapshot;
         if ($snapshot !== null) {

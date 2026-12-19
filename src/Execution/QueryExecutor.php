@@ -6,6 +6,7 @@ namespace WoohooLabs\Worm\Execution;
 
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Query\Delete\DeleteQueryBuilderInterface;
+use WoohooLabs\Larva\Query\DmlCommandBuilderInterface;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilderInterface;
 use WoohooLabs\Larva\Query\QueryBuilderInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
@@ -57,44 +58,42 @@ class QueryExecutor
         return $queryBuilder->fetchColumn($this->connection);
     }
 
-    public function insert(InsertQueryBuilderInterface $queryBuilder): bool
+    public function execute(DmlCommandBuilderInterface $queryBuilder): void
     {
-        $success = $queryBuilder->execute($this->connection);
-        if ($success) {
-            $this->identityMap->invalidate($queryBuilder->toQuery()->getInto());
-        }
-
-        return $success;
+        $queryBuilder->execute($this->connection);
+        $this->invalidate($queryBuilder);
     }
 
-    public function update(UpdateQueryBuilderInterface $queryBuilder): bool
+    public function tryExecute(DmlCommandBuilderInterface $queryBuilder): bool
     {
-        $success = $queryBuilder->execute($this->connection);
-        if ($success) {
-            $this->identityMap->invalidate($queryBuilder->toQuery()->getTable()["table"] ?? null);
+        if ($queryBuilder->tryExecute($this->connection) === false) {
+            return false;
         }
 
-        return $success;
+        $this->invalidate($queryBuilder);
+
+        return true;
     }
 
-    public function delete(DeleteQueryBuilderInterface $queryBuilder): bool
+    public function executeStatement(InsertQueryBuilderInterface|UpdateQueryBuilderInterface|DeleteQueryBuilderInterface $queryBuilder): int
     {
-        $success = $queryBuilder->execute($this->connection);
-        if ($success) {
-            $this->identityMap->invalidate($queryBuilder->toQuery()->getFrom());
-        }
+        $count = $queryBuilder->executeStatement($this->connection);
+        $this->invalidate($queryBuilder);
 
-        return $success;
+        return $count;
     }
 
-    public function truncate(TruncateQueryBuilderInterface $queryBuilder): bool
+    private function invalidate(DmlCommandBuilderInterface $queryBuilder): void
     {
-        $success = $queryBuilder->execute($this->connection);
-        if ($success) {
-            $this->identityMap->invalidate($queryBuilder->toQuery()->getTable());
-        }
-
-        return $success;
+        $this->identityMap->invalidate(
+            match (true) {
+                $queryBuilder instanceof InsertQueryBuilderInterface => $queryBuilder->toQuery()->getInto(),
+                $queryBuilder instanceof UpdateQueryBuilderInterface => $queryBuilder->toQuery()->getTable()["table"] ?? null,
+                $queryBuilder instanceof DeleteQueryBuilderInterface => $queryBuilder->toQuery()->getFrom(),
+                $queryBuilder instanceof TruncateQueryBuilderInterface => $queryBuilder->toQuery()->getTable(),
+                default => null,
+            }
+        );
     }
 
     public function getSql(QueryBuilderInterface $queryBuilder): string

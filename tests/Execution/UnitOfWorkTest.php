@@ -80,7 +80,7 @@ final class UnitOfWorkTest extends TestCase
             $work->flush();
             self::fail("A failed write must be reported.");
         } catch (RuntimeException $exception) {
-            self::assertSame("Failed to insert the record.", $exception->getMessage());
+            self::assertSame("Write failed.", $exception->getMessage());
         }
 
         $this->expectException(LogicException::class);

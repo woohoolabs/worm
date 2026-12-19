@@ -48,17 +48,37 @@ class UpdateQueryBuilder
         return $this->queryBuilder;
     }
 
-    public function execute(): bool
+    public function execute(): void
     {
-        return $this->executor->update($this->queryBuilder);
+        $this->executor->execute($this->queryBuilder);
     }
 
-    public function executeById(mixed $id): bool
+    public function tryExecute(): bool
+    {
+        return $this->executor->tryExecute($this->queryBuilder);
+    }
+
+    public function executeStatement(): int
+    {
+        return $this->executor->executeStatement($this->queryBuilder);
+    }
+
+    public function executeById(mixed $id): void
+    {
+        $this->executor->execute($this->createQueryById($id));
+    }
+
+    public function tryExecuteById(mixed $id): bool
+    {
+        return $this->executor->tryExecute($this->createQueryById($id));
+    }
+
+    private function createQueryById(mixed $id): UpdateQueryBuilderInterface
     {
         $query = clone $this->queryBuilder;
         $query->addWhereGroup($this->model->createConditionBuilder($id));
 
-        return $this->executor->update($query);
+        return $query;
     }
 
     public function getSql(): string

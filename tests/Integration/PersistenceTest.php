@@ -7,6 +7,7 @@ namespace WoohooLabs\Worm\Tests\Integration;
 use InvalidArgumentException;
 use LogicException;
 use Pdo\Mysql;
+use PDOException;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -258,17 +259,43 @@ final class PersistenceTest extends TestCase
         self::assertSame(1, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
     }
 
+    public function testOnlySuccessfulWritesInvalidateTrackedIdentities(): void
+    {
+        $map = $this->worm->getIdentityMap();
+        $map->addIdentity("items", "10.");
+        $duplicate = $this->worm->queryInsert($this->item)->fields(["id" => 10, "parent_id" => 1]);
+        self::assertFalse($duplicate->tryExecute());
+        self::assertSame(IdentityMap::STATE_MANAGED, $map->getState("items", "10."));
+        try {
+            $duplicate->execute();
+            self::fail("A duplicate write must throw.");
+        } catch (PDOException) {
+            self::assertSame(IdentityMap::STATE_MANAGED, $map->getState("items", "10."));
+        }
+
+        $update = $this->worm->queryUpdate($this->item)->setFields(["id" => 20]);
+        self::assertFalse($update->tryExecuteById(10));
+        self::assertSame(IdentityMap::STATE_MANAGED, $map->getState("items", "10."));
+        self::assertTrue($this->worm->queryDelete($this->item)->tryExecuteById(20));
+        self::assertSame(IdentityMap::STATE_UNKNOWN, $map->getState("items", "10."));
+
+        $map->addIdentity("items", "10.");
+        self::assertSame(1, $this->worm->queryDelete($this->item)->executeStatement());
+        self::assertSame(IdentityMap::STATE_UNKNOWN, $map->getState("items", "10."));
+        self::assertSame(0, $this->worm->queryDelete($this->item)->executeStatement());
+    }
+
     public function testUpdateAndDeleteByIdCanBeReused(): void
     {
         $update = $this->worm
             ->queryUpdate($this->item)
             ->setFields(["parent_id" => null]);
-        self::assertTrue($update->executeById(10));
-        self::assertTrue($update->executeById(20));
+        $update->executeById(10);
+        $update->executeById(20);
         self::assertSame(2, $this->connection->fetchColumn("SELECT COUNT(*) FROM items WHERE parent_id IS NULL"));
         $delete = $this->worm->queryDelete($this->item);
-        self::assertTrue($delete->executeById(10));
-        self::assertTrue($delete->executeById(20));
+        $delete->executeById(10);
+        $delete->executeById(20);
         self::assertSame(0, $this->connection->fetchColumn("SELECT COUNT(*) FROM items"));
     }
 

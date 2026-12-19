@@ -33,9 +33,8 @@ final class VersionedWriteTest extends TestCase
     public function testRejectInvalidUpdateBeforeWriting(array $record, int $expected, string $column): void
     {
         $connection = $this->createMock(ConnectionInterface::class);
-        $connection->method("beginTransaction")->willReturn(true);
         $connection->expects(self::never())->method("executeStatement");
-        $connection->expects(self::once())->method("rollback")->willReturn(true);
+        $connection->expects(self::once())->method("rollback");
         $this->expectException(InvalidArgumentException::class);
         (new Worm($connection, new IdentityMap()))->updateVersioned(new RecordModel("items"), $record, $expected, $column);
     }
@@ -43,8 +42,6 @@ final class VersionedWriteTest extends TestCase
     public function testAnUpdateReplacesOrEvictsTheOldInstanceAfterSuccess(): void
     {
         $connection = $this->createMock(ConnectionInterface::class);
-        $connection->method("beginTransaction")->willReturn(true);
-        $connection->method("commit")->willReturn(true);
         $connection->method("getDriver")->willReturn(new MySqlDriver());
         $connection->expects(self::exactly(2))->method("executeStatement")->willReturn(1);
         $connection->expects(self::never())->method("fetchColumn");
@@ -62,11 +59,10 @@ final class VersionedWriteTest extends TestCase
     public function testStatementFailureRollsBackAndPropagatesTheOriginalException(): void
     {
         $connection = $this->createMock(ConnectionInterface::class);
-        $connection->method("beginTransaction")->willReturn(true);
         $connection->method("getDriver")->willReturn(new MySqlDriver());
         $failure = new RuntimeException("Write failed.");
         $connection->expects(self::once())->method("executeStatement")->willThrowException($failure);
-        $connection->expects(self::once())->method("rollback")->willReturn(true);
+        $connection->expects(self::once())->method("rollback");
 
         try {
             (new Worm($connection, new IdentityMap()))->updateVersioned(new RecordModel("items"), ["id" => 1], 3);
@@ -81,11 +77,10 @@ final class VersionedWriteTest extends TestCase
     public function testOnlyZeroAffectedRowsIndicateAConflict(int $count, string $exceptionClass): void
     {
         $connection = $this->createMock(ConnectionInterface::class);
-        $connection->method("beginTransaction")->willReturn(true);
         $connection->method("getDriver")->willReturn(new MySqlDriver());
         $connection->expects(self::once())->method("executeStatement")->willReturn($count);
         $connection->expects(self::never())->method("fetchColumn");
-        $connection->expects(self::once())->method("rollback")->willReturn(true);
+        $connection->expects(self::once())->method("rollback");
         $worm = new Worm($connection, new IdentityMap());
         try {
             $worm->deleteVersioned(new RecordModel("items"), 1, 3);

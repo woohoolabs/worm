@@ -2,6 +2,7 @@
 
 ADDED:
 
+- DML builders expose `tryExecute()` for an explicit success flag and `executeStatement()` for row counts on INSERT, UPDATE and DELETE. UPDATE and DELETE also support `tryExecuteById()`.
 - Opt in to change tracking with `Worm::create($connection, trackChanges: true)`. Ordinary saves skip unchanged rows and update only changed or unknown columns, including owned collections in a unit of work.
 - Bypass tracking for a single query with `withoutChangeTracking()` or a single save with `trackChanges: false`. Use `forgetSnapshots()` to discard comparison values without detaching objects.
 - Track versioned updates against the expected revision while preserving the root version check and increment. Rollback restores the original snapshots.
@@ -10,8 +11,9 @@ ADDED:
 
 CHANGED:
 
+- **Breaking change.** `execute()` and `executeById()` return `void` and propagate database errors. `QueryExecutor` replaces its four write methods with the same execution modes. Failed writes leave the identity map untouched.
 - **Breaking change.** Direct implementations of `ModelInterface` must add `getColumnType(string $column): ColumnType` using `WoohooLabs\Larva\Type\ColumnType`. Extending `AbstractModel` provides the default.
-- Require Larva 0.10 for column comparisons, current reads and UPDATE row counts.
+- Require Larva 0.11.0 for throwing DML and transaction commands, column comparisons, current reads and UPDATE row counts.
 - Skip the existence check for invalidated records when updates count matching rows. Delegate current reads, including ownership checks, to the writer connection.
 - Invalidate affected identities after successful bulk writes and custom unit-of-work operations. Declare `affectedTables` on `enqueue()` to narrow invalidation. Hydrating a previously fetched row cannot restore an invalidated identity. An update of a missing invalidated row raises `RecordNotUpdated`.
 

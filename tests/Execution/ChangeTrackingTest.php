@@ -66,7 +66,7 @@ final class ChangeTrackingTest extends TestCase
         $model = new RecordModel("items");
         $connection = self::createMock(ConnectionInterface::class);
         $connection->method("getDriver")->willReturn(new MySqlDriver());
-        $connection->expects(self::once())->method("execute")->willReturn(true);
+        $connection->expects(self::once())->method("execute");
         $map = new IdentityMap(trackChanges: true);
         $persister = new Persister($connection, $map);
         $record = ["id" => 1, "label" => "x", "value" => null];
@@ -82,7 +82,7 @@ final class ChangeTrackingTest extends TestCase
         $model = new RecordModel("items");
         $connection = self::createMock(ConnectionInterface::class);
         $connection->method("getDriver")->willReturn(new MySqlDriver());
-        $connection->expects(self::exactly(3))->method("execute")->willReturn(true);
+        $connection->expects(self::exactly(3))->method("execute");
         $map = new IdentityMap(trackChanges: true);
         $persister = new Persister($connection, $map);
         $record = ["id" => 1, "label" => "x"];
@@ -120,7 +120,12 @@ final class ChangeTrackingTest extends TestCase
         $model = new RecordModel("items");
         $connection = self::createMock(ConnectionInterface::class);
         $connection->method("getDriver")->willReturn(new MySqlDriver());
-        $connection->expects(self::exactly(3))->method("execute")->willReturn(true, false, true);
+        $writes = 0;
+        $connection->expects(self::exactly(3))->method("execute")->willReturnCallback(static function () use (&$writes): void {
+            if (++$writes === 2) {
+                throw new RuntimeException("Write failed.");
+            }
+        });
         $map = new IdentityMap(trackChanges: true);
         $persister = new Persister($connection, $map);
         $label = "original";
@@ -130,7 +135,7 @@ final class ChangeTrackingTest extends TestCase
             $persister->save($model, ["id" => 1, "name" => $label], null);
             self::fail("A failed write must be reported.");
         } catch (RuntimeException $exception) {
-            self::assertSame("Failed to update the record.", $exception->getMessage());
+            self::assertSame("Write failed.", $exception->getMessage());
         }
         $persister->save($model, ["id" => 1, "name" => $label], null);
         $persister->save($model, ["id" => 1, "name" => $label, "other" => "kept"], null);

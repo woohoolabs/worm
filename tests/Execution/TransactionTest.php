@@ -20,7 +20,7 @@ final class TransactionTest extends TestCase
         $connection
             ->expects(self::once())
             ->method("beginTransaction")
-            ->willReturn(false);
+            ->willThrowException(new RuntimeException("Failed to begin the transaction."));
         $connection
             ->expects(self::never())
             ->method("rollback");
@@ -36,16 +36,12 @@ final class TransactionTest extends TestCase
     {
         $connection = $this->createMock(ConnectionInterface::class);
         $connection
-            ->method("beginTransaction")
-            ->willReturn(true);
-        $connection
             ->expects(self::once())
             ->method("commit")
-            ->willReturn(false);
+            ->willThrowException(new RuntimeException("Failed to commit the transaction."));
         $connection
             ->expects(self::once())
-            ->method("rollback")
-            ->willReturn(true);
+            ->method("rollback");
         $map = new IdentityMap(trackChanges: true);
         $object = new stdClass();
         $object->name = "old";
@@ -68,13 +64,16 @@ final class TransactionTest extends TestCase
     public function testFailedRollbackRetainsTheSnapshotForARetry(): void
     {
         $connection = $this->createMock(ConnectionInterface::class);
-        $connection
-            ->method("beginTransaction")
-            ->willReturn(true);
+        $attempts = 0;
+        $failure = new RuntimeException("Rollback failed.");
         $connection
             ->expects(self::exactly(2))
             ->method("rollback")
-            ->willReturn(false, true);
+            ->willReturnCallback(static function () use (&$attempts, $failure): void {
+                if (++$attempts === 1) {
+                    throw $failure;
+                }
+            });
         $map = new IdentityMap();
         $worm = new Worm($connection, $map);
         $worm->beginTransaction();
@@ -83,7 +82,7 @@ final class TransactionTest extends TestCase
             $worm->rollback();
             self::fail("A failed rollback must be reported.");
         } catch (RuntimeException $exception) {
-            self::assertSame("Failed to roll back the transaction.", $exception->getMessage());
+            self::assertSame($failure, $exception);
             self::assertTrue($map->hasIdentity("items", "7."));
         }
         $worm->rollback();

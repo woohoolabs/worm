@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d5e89db16db493ceed02a77aa6b32a06",
+    "content-hash": "605aebac755831f4b8de434c7c3a2ec1",
     "packages": [
         {
             "name": "woohoolabs/larva",
-            "version": "0.10.0",
+            "version": "0.11.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/woohoolabs/larva.git",
-                "reference": "5121e090450ed14789643c32e755b632ab283be5"
+                "reference": "d452e28ca6af05d3b4b0f33678ae26771be99e53"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/woohoolabs/larva/zipball/5121e090450ed14789643c32e755b632ab283be5",
-                "reference": "5121e090450ed14789643c32e755b632ab283be5",
+                "url": "https://api.github.com/repos/woohoolabs/larva/zipball/d452e28ca6af05d3b4b0f33678ae26771be99e53",
+                "reference": "d452e28ca6af05d3b4b0f33678ae26771be99e53",
                 "shasum": ""
             },
             "require": {
@@ -60,8 +60,8 @@
                 "issues": "https://github.com/woohoolabs/larva/issues",
                 "source": "https://github.com/woohoolabs/larva"
             },
-            "time": "2026-12-19T14:13:16+00:00",
-            "published-time": "2026-12-19T14:13:37+00:00"
+            "time": "2026-12-19T18:29:24+00:00",
+            "published-time": "2026-12-19T18:29:45+00:00"
         }
     ],
     "packages-dev": [

@@ -70,9 +70,19 @@ class InsertQueryBuilder
         return $this->queryBuilder;
     }
 
-    public function execute(): bool
+    public function execute(): void
     {
-        return $this->executor->insert($this->queryBuilder);
+        $this->executor->execute($this->queryBuilder);
+    }
+
+    public function tryExecute(): bool
+    {
+        return $this->executor->tryExecute($this->queryBuilder);
+    }
+
+    public function executeStatement(): int
+    {
+        return $this->executor->executeStatement($this->queryBuilder);
     }
 
     public function getSql(): string

@@ -246,10 +246,21 @@ when the snapshot contains the expected integer version. A stale write still
 raises `VersionConflict`. If the entire command should be a no-op, decide
 that before requesting a version increment.
 
+### Executing writes
+
+Use `execute()` or `executeById($id)` to propagate database errors. For an
+explicit success flag, check `tryExecute()` or `tryExecuteById($id)`. A write
+matching zero rows succeeds. Use `executeStatement()` on INSERT, UPDATE and
+DELETE builders when you need the row count. Each call executes the command
+once and invalidates the affected table in the identity map on success.
+
 ## Advanced Usage
 
-Start a separate transaction after the current one finishes. A rollback restores
-the original record identities and relationships and drops object references.
+Start a separate transaction after the current one finishes. Larva propagates
+failures from `beginTransaction()`, `commit()` and `rollback()` as exceptions.
+Worm updates its transaction snapshot only after the operation succeeds.
+A successful rollback restores the original record identities and relationships
+and drops object references.
 
 `fetchCount()` counts the rows that the query would return, including any grouping,
 `DISTINCT`, limit and offset. Pass a selected column name to count its non-null
