@@ -2,7 +2,12 @@
 
 ADDED:
 
+- Extend `AbstractTypedModel` and declare `getColumnTypes()` to customize comparisons. `AbstractModel` and unmapped columns use `ColumnType::Strict` for strict comparison.
+
 CHANGED:
+
+- **Breaking change.** Direct implementations of `ModelInterface` must add `getColumnType(string $column): ColumnType` using `WoohooLabs\Larva\Type\ColumnType`. Extending `AbstractModel` provides the default.
+- Require Larva 0.10 for column comparisons, current reads and UPDATE row counts.
 
 REMOVED:
 

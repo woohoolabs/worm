@@ -6,6 +6,7 @@ namespace WoohooLabs\Worm\Model;
 
 use DomainException;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
+use WoohooLabs\Larva\Type\ColumnType;
 use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Execution\Persister;
 use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
@@ -13,6 +14,8 @@ use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 interface ModelInterface
 {
     public function getTable(): string;
+
+    public function getColumnType(string $column): ColumnType;
 
     /**
      * @return string[]

@@ -6,6 +6,7 @@ namespace WoohooLabs\Worm\Tests\TestDouble;
 
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
+use WoohooLabs\Larva\Type\ColumnType;
 use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Execution\Persister;
 use WoohooLabs\Worm\Model\ModelInterface;
@@ -14,6 +15,11 @@ use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
 
 class DummyModel implements ModelInterface
 {
+    public function getColumnType(string $column): ColumnType
+    {
+        return ColumnType::Strict;
+    }
+
     public function getTable(): string
     {
         return "";

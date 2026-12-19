@@ -6,8 +6,12 @@ namespace WoohooLabs\Worm\Tests\TestDouble;
 
 use RuntimeException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
+use WoohooLabs\Larva\Connection\UpdateRowCountMode;
 use WoohooLabs\Larva\Driver\DriverInterface;
 use WoohooLabs\Larva\Driver\MySql\MySqlDriver;
+use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
+use WoohooLabs\Larva\Type\ColumnValueNormalizerInterface;
+use WoohooLabs\Larva\Type\DefaultColumnValueNormalizer;
 
 class DummyConnection implements ConnectionInterface
 {
@@ -55,6 +59,16 @@ class DummyConnection implements ConnectionInterface
         return 1;
     }
 
+    public function getUpdateRowCountMode(): UpdateRowCountMode
+    {
+        return UpdateRowCountMode::ChangedRows;
+    }
+
+    public function fetchCurrentRows(SelectQueryBuilderInterface $query): array
+    {
+        return $query->fetchAll($this);
+    }
+
     public function beginTransaction(): bool
     {
         return true;
@@ -73,6 +87,11 @@ class DummyConnection implements ConnectionInterface
     public function getLastInsertedId(?string $name = null): string
     {
         return "";
+    }
+
+    public function getColumnValueNormalizer(): ColumnValueNormalizerInterface
+    {
+        return new DefaultColumnValueNormalizer();
     }
 
     public function getDriver(): DriverInterface

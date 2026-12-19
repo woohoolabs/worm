@@ -8,6 +8,7 @@ use DomainException;
 use InvalidArgumentException;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
+use WoohooLabs\Larva\Type\ColumnType;
 use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Execution\Persister;
 use WoohooLabs\Worm\Model\Relationship\BelongsToManyRelationship;
@@ -51,6 +52,11 @@ abstract class AbstractModel implements ModelInterface
         }
 
         $this->relationships = $this->getRelationships();
+    }
+
+    public function getColumnType(string $column): ColumnType
+    {
+        return ColumnType::Strict;
     }
 
     /**
