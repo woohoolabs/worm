@@ -6,7 +6,6 @@ namespace WoohooLabs\Worm\Model;
 
 use DomainException;
 use InvalidArgumentException;
-use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
@@ -39,7 +38,6 @@ abstract class AbstractModel implements ModelInterface
     /**
      * @return array<string, callable(): RelationshipInterface>
      */
-    #[NoDiscard]
     abstract protected function getRelationships(): array;
 
     public function __construct()
@@ -57,7 +55,6 @@ abstract class AbstractModel implements ModelInterface
         $this->relationships = $this->getRelationships();
     }
 
-    #[NoDiscard]
     #[Override]
     public function getColumnType(string $column): ColumnType
     {
@@ -67,14 +64,12 @@ abstract class AbstractModel implements ModelInterface
     /**
      * @return string[]
      */
-    #[NoDiscard]
     #[Override]
     public function getRelationshipNames(): array
     {
         return array_keys($this->relationships);
     }
 
-    #[NoDiscard]
     #[Override]
     public function getRelationship(string $name): RelationshipInterface
     {
@@ -89,7 +84,6 @@ abstract class AbstractModel implements ModelInterface
         return $this->relationships[$name];
     }
 
-    #[NoDiscard]
     #[Override]
     public function getId(array $record): mixed
     {
@@ -113,14 +107,12 @@ abstract class AbstractModel implements ModelInterface
         return $id;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getHash(array $record): string
     {
         return $this->getHashFromId($this->getId($record));
     }
 
-    #[NoDiscard]
     #[Override]
     public function getHashFromId(mixed $id): string
     {
@@ -149,7 +141,6 @@ abstract class AbstractModel implements ModelInterface
         return $hash;
     }
 
-    #[NoDiscard]
     #[Override]
     public function createConditionBuilder(mixed $id): ConditionBuilderInterface
     {
@@ -198,7 +189,6 @@ abstract class AbstractModel implements ModelInterface
         }
     }
 
-    #[NoDiscard]
     protected function belongsToOne(
         ModelInterface $relatedModel,
         string $foreignKey,
@@ -208,7 +198,6 @@ abstract class AbstractModel implements ModelInterface
         return new BelongsToOneRelationship($this, $relatedModel, $foreignKey, $referencedKey, $isCascadedDelete);
     }
 
-    #[NoDiscard]
     protected function belongsToMany(
         ModelInterface $relatedModel,
         string $foreignKey,
@@ -218,7 +207,6 @@ abstract class AbstractModel implements ModelInterface
         return new BelongsToManyRelationship($this, $relatedModel, $foreignKey, $referencedKey, $isCascadedDelete);
     }
 
-    #[NoDiscard]
     protected function hasOne(
         ModelInterface $relatedModel,
         string $foreignKey,
@@ -228,7 +216,6 @@ abstract class AbstractModel implements ModelInterface
         return new HasOneRelationship($this, $relatedModel, $foreignKey, $referencedKey, $isCascadedDelete);
     }
 
-    #[NoDiscard]
     protected function hasMany(
         ModelInterface $relatedModel,
         string $foreignKey,
@@ -238,7 +225,6 @@ abstract class AbstractModel implements ModelInterface
         return new HasManyRelationship($this, $relatedModel, $foreignKey, $referencedKey, $isCascadedDelete);
     }
 
-    #[NoDiscard]
     protected function hasManyThrough(
         string $referencedKey1,
         ModelInterface $junctionModel,

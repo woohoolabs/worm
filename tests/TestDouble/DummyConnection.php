@@ -26,7 +26,6 @@ class DummyConnection implements ConnectionInterface
      * @param array<mixed> $params
      * @return array<array<string, mixed>>
      */
-    #[NoDiscard]
     #[Override]
     public function fetchAll(string $sql, array $params = []): array
     {
@@ -37,7 +36,6 @@ class DummyConnection implements ConnectionInterface
      * @param array<mixed> $params
      * @return iterable<mixed>
      */
-    #[NoDiscard]
     #[Override]
     public function fetch(string $sql, array $params = []): iterable
     {
@@ -45,7 +43,6 @@ class DummyConnection implements ConnectionInterface
     }
 
     /** @param array<mixed> $params */
-    #[NoDiscard]
     #[Override]
     public function fetchColumn(string $sql, array $params = []): mixed
     {
@@ -79,14 +76,12 @@ class DummyConnection implements ConnectionInterface
         return 1;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getUpdateRowCountMode(): UpdateRowCountMode
     {
         return UpdateRowCountMode::ChangedRows;
     }
 
-    #[NoDiscard]
     #[Override]
     public function fetchCurrentRows(SelectQueryBuilderInterface $query): array
     {
@@ -108,28 +103,24 @@ class DummyConnection implements ConnectionInterface
     {
     }
 
-    #[NoDiscard]
     #[Override]
     public function getLastInsertedId(?string $name = null): string
     {
         return "";
     }
 
-    #[NoDiscard]
     #[Override]
     public function getColumnValueNormalizer(): ColumnValueNormalizerInterface
     {
         return new DefaultColumnValueNormalizer();
     }
 
-    #[NoDiscard]
     #[Override]
     public function getDriver(): DriverInterface
     {
         return new MySqlDriver();
     }
 
-    #[NoDiscard]
     #[Override]
     public function getLog(): array
     {

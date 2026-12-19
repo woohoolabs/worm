@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Examples\Infrastructure\Factory;
 
-use NoDiscard;
 use WoohooLabs\Worm\Examples\Domain\Course;
 use WoohooLabs\Worm\Examples\Infrastructure\Model\CourseModel;
 use WoohooLabs\Worm\Execution\IdentityMap;
@@ -36,7 +35,6 @@ class CourseFactory extends AbstractFactory
      * @param array<CourseRow> $entities
      * @return Course[]
      */
-    #[NoDiscard]
     public function createCourses(array $entities): array
     {
         return array_map(
@@ -48,7 +46,6 @@ class CourseFactory extends AbstractFactory
     }
 
     /** @param CourseRow $entity */
-    #[NoDiscard]
     public function createCourse(array $entity): Course
     {
         $factory = function () use ($entity): Course {

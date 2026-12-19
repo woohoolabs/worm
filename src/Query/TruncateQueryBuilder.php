@@ -22,7 +22,6 @@ class TruncateQueryBuilder
         $this->queryBuilder->table($model->getTable());
     }
 
-    #[NoDiscard]
     public function getQueryBuilder(): TruncateQueryBuilderInterface
     {
         return $this->queryBuilder;
@@ -39,14 +38,12 @@ class TruncateQueryBuilder
         return $this->executor->tryExecute($this->queryBuilder);
     }
 
-    #[NoDiscard]
     public function getSql(): string
     {
         return $this->executor->getSql($this->queryBuilder);
     }
 
     /** @return array<mixed> */
-    #[NoDiscard]
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);

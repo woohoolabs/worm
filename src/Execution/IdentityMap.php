@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Execution;
 
 use LogicException;
-use NoDiscard;
 use WeakMap;
 use WoohooLabs\Larva\Type\ColumnValueNormalizerInterface;
 use WoohooLabs\Larva\Type\DefaultColumnValueNormalizer;
@@ -48,7 +47,6 @@ class IdentityMap
     }
 
     /** @internal */
-    #[NoDiscard]
     public function tracksChanges(): bool
     {
         return $this->trackChanges;
@@ -88,7 +86,6 @@ class IdentityMap
      * @param array<string, mixed> $record
      * @return array<string, mixed>
      */
-    #[NoDiscard]
     public function getChangedColumns(
         ModelInterface $model,
         string $hash,
@@ -151,7 +148,6 @@ class IdentityMap
     }
 
     /** @return array<string, scalar|null>|null */
-    #[NoDiscard]
     private function getSnapshot(string $type, string $hash, ?string $versionColumn, ?int $expectedVersion): ?array
     {
         $snapshot = $this->snapshots[$type][$hash] ?? null;
@@ -185,13 +181,11 @@ class IdentityMap
         }
     }
 
-    #[NoDiscard]
     public function hasObject(string $type, string $hash): bool
     {
         return isset($this->identityMap[$type]["ids"][$hash][2]);
     }
 
-    #[NoDiscard]
     public function getObject(string $type, string $hash): mixed
     {
         return $this->identityMap[$type]["ids"][$hash][2] ?? null;
@@ -208,7 +202,6 @@ class IdentityMap
      * @param callable(): mixed $factory
      * @param array<string, mixed> $entity
      */
-    #[NoDiscard]
     public function createObject(ModelInterface $model, array $entity, callable $factory): mixed
     {
         $type = $model->getTable();
@@ -230,7 +223,6 @@ class IdentityMap
     /**
      * @param callable(): mixed $factory
      */
-    #[NoDiscard]
     public function createObjectFromHash(string $type, string $hash, callable $factory): mixed
     {
         if ($hash === "") {
@@ -248,7 +240,6 @@ class IdentityMap
         return $object;
     }
 
-    #[NoDiscard]
     public function hasIdentity(string $type, string $hash): bool
     {
         return isset($this->identityMap[$type]["ids"][$hash]);
@@ -262,7 +253,6 @@ class IdentityMap
     }
 
     /** @return self::STATE_* */
-    #[NoDiscard]
     public function getState(string $type, string $hash): int
     {
         return $this->identityMap[$type]["ids"][$hash][0] ?? self::STATE_NEW;
@@ -305,7 +295,6 @@ class IdentityMap
         unset($this->identityMap[$type]["ids"][$hash], $this->incoming[$type][$hash], $this->snapshots[$type][$hash]);
     }
 
-    #[NoDiscard]
     public function hasRelatedIdentity(string $type, string $hash, string $relationship, string $relatedHash): bool
     {
         $relatedIds = $this->getRelatedIds($type, $hash, $relationship);
@@ -314,7 +303,6 @@ class IdentityMap
     }
 
     /** @return RelatedIds */
-    #[NoDiscard]
     public function getRelatedIds(string $type, string $hash, string $relationship): array
     {
         $relationshipKey = $this->getRelationshipKey($type, $relationship);
@@ -378,7 +366,6 @@ class IdentityMap
     }
 
     /** @return array<string, TableIdentities> */
-    #[NoDiscard]
     public function getMap(): array
     {
         return $this->identityMap;
@@ -417,7 +404,6 @@ class IdentityMap
     /**
      * @param callable(): mixed $factory
      */
-    #[NoDiscard]
     private function runFactory(string $type, string $hash, callable $factory): mixed
     {
         /** @var WeakMap<self, array<string, array<string, true>>> $activeByMap */
@@ -444,7 +430,6 @@ class IdentityMap
      * @param array<string, mixed> $ownerKey
      * @param array<string, mixed> $record
      */
-    #[NoDiscard]
     private function ownerKeyChanged(array $ownerKey, array $record): bool
     {
         foreach ($ownerKey as $column => $previous) {
@@ -458,13 +443,11 @@ class IdentityMap
         return false;
     }
 
-    #[NoDiscard]
     private function getRelationshipKey(string $type, string $relationship): ?int
     {
         return $this->identityMap[$type]["rels"][$relationship]["key"] ?? null;
     }
 
-    #[NoDiscard]
     private function setRelationship(string $type, string $relationship, string $relatedType): int
     {
         $key = count($this->identityMap[$type]["rels"] ?? []);

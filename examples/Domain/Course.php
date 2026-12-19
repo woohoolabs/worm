@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Examples\Domain;
 
-use NoDiscard;
-
 class Course
 {
     /**
@@ -21,7 +19,6 @@ class Course
     ) {
     }
 
-    #[NoDiscard]
     public function getId(): int
     {
         return $this->id;
@@ -32,7 +29,6 @@ class Course
         $this->name = $name;
     }
 
-    #[NoDiscard]
     public function getName(): string
     {
         return $this->name;
@@ -43,19 +39,16 @@ class Course
         $this->description = $description;
     }
 
-    #[NoDiscard]
     public function getDescription(): string
     {
         return $this->description;
     }
 
-    #[NoDiscard]
     public function getCredit(): int
     {
         return $this->credit;
     }
 
-    #[NoDiscard]
     public function getLanguage(): string
     {
         return $this->language;
@@ -64,7 +57,6 @@ class Course
     /**
      * @return SchoolClass[]
      */
-    #[NoDiscard]
     public function getClasses(): array
     {
         return $this->classes;

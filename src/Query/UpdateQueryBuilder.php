@@ -44,7 +44,6 @@ class UpdateQueryBuilder
         return $this;
     }
 
-    #[NoDiscard]
     public function getQueryBuilder(): UpdateQueryBuilderInterface
     {
         return $this->queryBuilder;
@@ -78,7 +77,6 @@ class UpdateQueryBuilder
         return $this->executor->tryExecute($this->createQueryById($id));
     }
 
-    #[NoDiscard]
     private function createQueryById(mixed $id): UpdateQueryBuilderInterface
     {
         $query = clone $this->queryBuilder;
@@ -87,14 +85,12 @@ class UpdateQueryBuilder
         return $query;
     }
 
-    #[NoDiscard]
     public function getSql(): string
     {
         return $this->executor->getSql($this->queryBuilder);
     }
 
     /** @return array<mixed> */
-    #[NoDiscard]
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);

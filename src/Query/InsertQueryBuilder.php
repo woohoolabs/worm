@@ -66,7 +66,6 @@ class InsertQueryBuilder
         return $this;
     }
 
-    #[NoDiscard]
     public function getQueryBuilder(): InsertQueryBuilderInterface
     {
         return $this->queryBuilder;
@@ -89,14 +88,12 @@ class InsertQueryBuilder
         return $this->executor->executeStatement($this->queryBuilder);
     }
 
-    #[NoDiscard]
     public function getSql(): string
     {
         return $this->executor->getSql($this->queryBuilder);
     }
 
     /** @return array<mixed> */
-    #[NoDiscard]
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);

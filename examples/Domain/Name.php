@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Examples\Domain;
 
-use NoDiscard;
-
 class Name
 {
     public function __construct(
@@ -14,7 +12,6 @@ class Name
     ) {
     }
 
-    #[NoDiscard]
     public function getName(): string
     {
         return $this->firstName . " " . $this->lastName;

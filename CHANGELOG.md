@@ -6,6 +6,8 @@ CHANGED:
 
 REMOVED:
 
+- Remove unnecessary `#[NoDiscard]` attributes from queries, getters, factories and helpers. Explicit success flags and affected row counts still require handling.
+
 DEPRECATED:
 
 FIXED:

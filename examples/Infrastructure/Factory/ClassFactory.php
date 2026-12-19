@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Examples\Infrastructure\Factory;
 
 use DateTimeImmutable;
-use NoDiscard;
 use WoohooLabs\Worm\Examples\Domain\SchoolClass;
 use WoohooLabs\Worm\Examples\Infrastructure\Model\ClassModel;
 use WoohooLabs\Worm\Execution\IdentityMap;
@@ -36,7 +35,6 @@ class ClassFactory extends AbstractFactory
      * @param array<ClassRow> $entities
      * @return SchoolClass[]
      */
-    #[NoDiscard]
     public function createClasses(array $entities): array
     {
         return array_map(
@@ -48,7 +46,6 @@ class ClassFactory extends AbstractFactory
     }
 
     /** @param ClassRow $entity */
-    #[NoDiscard]
     public function createClass(array $entity): SchoolClass
     {
         $factory = function () use ($entity): SchoolClass {

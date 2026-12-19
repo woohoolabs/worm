@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Query;
 
 use LogicException;
-use NoDiscard;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder as LarvaConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder as LarvaSelectQueryBuilder;
@@ -16,7 +15,6 @@ class ConditionBuilder
 {
     private LarvaConditionBuilder $conditionBuilder;
 
-    #[NoDiscard]
     public static function create(?ModelInterface $model = null): ConditionBuilder
     {
         return new ConditionBuilder($model);
@@ -240,7 +238,6 @@ class ConditionBuilder
         return $this;
     }
 
-    #[NoDiscard]
     public function getConditionBuilder(): ConditionBuilderInterface
     {
         return $this->conditionBuilder;

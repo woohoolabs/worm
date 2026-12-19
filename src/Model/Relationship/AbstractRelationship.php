@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Model\Relationship;
 
-use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
@@ -101,14 +100,12 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this;
     }
 
-    #[NoDiscard]
     #[Override]
     public function toRelationship(): RelationshipInterface
     {
         return $this;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getParentModel(): ModelInterface
     {
@@ -137,7 +134,6 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
     }
 
     /** @param array<array<string, mixed>> $parents */
-    #[NoDiscard]
     protected function createRelatedQuery(array $parents): SelectQueryBuilder
     {
         $query = clone $this->queryBuilder;
@@ -152,7 +148,6 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
     }
 
     /** @param array<array<string, mixed>> $entities */
-    #[NoDiscard]
     protected function getWhereCondition(
         array $entities,
         string $entityKey,
@@ -175,7 +170,6 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
      * @param array<array<string, mixed>> $relatedEntities
      * @return array<array<string, mixed>>
      */
-    #[NoDiscard]
     protected function insertOneRelationship(
         array $entities,
         string $relationshipName,
@@ -209,7 +203,6 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
      * @param array<array<string, mixed>> $relatedEntities
      * @return array<array<string, mixed>>
      */
-    #[NoDiscard]
     protected function insertManyRelationship(
         array $entities,
         string $relationshipName,
@@ -295,7 +288,6 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
      * @param array<array<string, mixed>> $rows
      * @return array<array-key, non-empty-list<array<string, mixed>>>
      */
-    #[NoDiscard]
     private function groupRelatedRows(array $rows, string $field, bool $batched, bool $removeGroupingKey = false): array
     {
         $groups = [];

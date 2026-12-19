@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests\Execution;
 
-use NoDiscard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -98,7 +97,6 @@ final class IdentityMapRegressionTest extends TestCase
         }
     }
 
-    #[NoDiscard]
     public static function parentKeys(): array
     {
         return [

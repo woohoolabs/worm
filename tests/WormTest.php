@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests;
 
-use NoDiscard;
 use PHPUnit\Framework\TestCase;
 use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Tests\TestDouble\DummyConnection;
@@ -66,7 +65,6 @@ class WormTest extends TestCase
         self::assertSame($map, $worm->getIdentityMap());
     }
 
-    #[NoDiscard]
     private function createWorm(): Worm
     {
         return new Worm(new DummyConnection(), new IdentityMap());

@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "woohoolabs/larva",
-            "version": "0.11.0",
+            "version": "0.11.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/woohoolabs/larva.git",
-                "reference": "d452e28ca6af05d3b4b0f33678ae26771be99e53"
+                "reference": "66b760a96eae57a5eab902fa933d5eccb9e4903e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/woohoolabs/larva/zipball/d452e28ca6af05d3b4b0f33678ae26771be99e53",
-                "reference": "d452e28ca6af05d3b4b0f33678ae26771be99e53",
+                "url": "https://api.github.com/repos/woohoolabs/larva/zipball/66b760a96eae57a5eab902fa933d5eccb9e4903e",
+                "reference": "66b760a96eae57a5eab902fa933d5eccb9e4903e",
                 "shasum": ""
             },
             "require": {
@@ -60,8 +60,8 @@
                 "issues": "https://github.com/woohoolabs/larva/issues",
                 "source": "https://github.com/woohoolabs/larva"
             },
-            "time": "2026-12-19T18:29:24+00:00",
-            "published-time": "2026-12-19T18:29:45+00:00"
+            "time": "2026-12-19T21:52:21+00:00",
+            "published-time": "2026-12-19T21:52:28+00:00"
         }
     ],
     "packages-dev": [

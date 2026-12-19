@@ -30,7 +30,6 @@ class QueryExecutor
      * @param array<array-key, string|array<mixed>> $relationships
      * @return array<string, mixed>
      */
-    #[NoDiscard]
     public function fetchOne(
         ModelInterface $model,
         SelectQueryBuilderInterface $queryBuilder,
@@ -46,7 +45,6 @@ class QueryExecutor
      * @param array<array-key, string|array<mixed>> $relationships
      * @return array<array<string, mixed>>
      */
-    #[NoDiscard]
     public function fetchAll(
         ModelInterface $model,
         SelectQueryBuilderInterface $queryBuilder,
@@ -56,7 +54,6 @@ class QueryExecutor
         return $this->createEntities($model, $queryBuilder, $relationships, $trackChanges);
     }
 
-    #[NoDiscard]
     public function fetchColumn(SelectQueryBuilderInterface $queryBuilder): mixed
     {
         return $queryBuilder->fetchColumn($this->connection);
@@ -102,20 +99,17 @@ class QueryExecutor
         );
     }
 
-    #[NoDiscard]
     public function getSql(QueryBuilderInterface $queryBuilder): string
     {
         return $queryBuilder->getSql($this->connection);
     }
 
     /** @return array<mixed> */
-    #[NoDiscard]
     public function getParams(QueryBuilderInterface $queryBuilder): array
     {
         return $queryBuilder->getParams($this->connection);
     }
 
-    #[NoDiscard]
     public function getIdentityMap(): IdentityMap
     {
         return $this->identityMap;
@@ -125,7 +119,6 @@ class QueryExecutor
      * @param array<array-key, string|array<mixed>> $relationships
      * @return array<array<string, mixed>>
      */
-    #[NoDiscard]
     private function createEntities(
         ModelInterface $model,
         SelectQueryBuilderInterface $selectQueryBuilder,
@@ -148,7 +141,6 @@ class QueryExecutor
      * @param array<array-key, string|array<mixed>> $relationships
      * @return array<array<string, mixed>>
      */
-    #[NoDiscard]
     private function matchRelationships(
         ModelInterface $model,
         array $entities,
@@ -235,7 +227,6 @@ class QueryExecutor
         }
     }
 
-    #[NoDiscard]
     private function isPlainSelection(ModelInterface $model, SelectQueryBuilderInterface $builder): bool
     {
         $query = $builder->toQuery();

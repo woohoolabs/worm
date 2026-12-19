@@ -36,7 +36,6 @@ class DeleteQueryBuilder
         return $this;
     }
 
-    #[NoDiscard]
     public function getQueryBuilder(): DeleteQueryBuilderInterface
     {
         return $this->queryBuilder;
@@ -70,7 +69,6 @@ class DeleteQueryBuilder
         return $this->executor->tryExecute($this->createQueryById($id));
     }
 
-    #[NoDiscard]
     private function createQueryById(mixed $id): DeleteQueryBuilderInterface
     {
         $query = clone $this->queryBuilder;
@@ -79,14 +77,12 @@ class DeleteQueryBuilder
         return $query;
     }
 
-    #[NoDiscard]
     public function getSql(): string
     {
         return $this->executor->getSql($this->queryBuilder);
     }
 
     /** @return array<mixed> */
-    #[NoDiscard]
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);

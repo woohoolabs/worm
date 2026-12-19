@@ -6,7 +6,6 @@ namespace WoohooLabs\Worm\Execution;
 
 use InvalidArgumentException;
 use LogicException;
-use NoDiscard;
 use RuntimeException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Connection\UpdateRowCountMode;
@@ -192,7 +191,6 @@ class Persister
         }
     }
 
-    #[NoDiscard]
     public function getIdentityMap(): IdentityMap
     {
         return $this->identityMap;
@@ -312,7 +310,6 @@ class Persister
      * @param array<string> $columns
      * @return array<string, mixed>|null
      */
-    #[NoDiscard]
     private function getCurrentRow(ModelInterface $model, mixed $id, array $columns): ?array
     {
         $query = SelectQueryBuilder::create()

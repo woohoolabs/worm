@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Model\Relationship;
 
 use InvalidArgumentException;
-use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
@@ -27,7 +26,6 @@ class HasOneRelationship extends AbstractRelationship
         parent::__construct($parentModel, $isCascadedDelete);
     }
 
-    #[NoDiscard]
     #[Override]
     public function getModel(): ModelInterface
     {
@@ -38,7 +36,6 @@ class HasOneRelationship extends AbstractRelationship
      * @param array<string, mixed> $parent
      * @return array<string, mixed>
      */
-    #[NoDiscard]
     public function getOwnerKey(array $parent): array
     {
         return isset($parent[$this->referencedKey]) ? [$this->foreignKey => $parent[$this->referencedKey]] : [];
@@ -49,7 +46,6 @@ class HasOneRelationship extends AbstractRelationship
      * @param array<string, mixed> $parent
      * @return array<string, mixed>
      */
-    #[NoDiscard]
     public function bindOwner(array $parent, array $child): array
     {
         $key = $parent[$this->referencedKey] ?? null;
@@ -68,7 +64,6 @@ class HasOneRelationship extends AbstractRelationship
         return $child;
     }
 
-    #[NoDiscard]
     #[Override]
     public function getQueryBuilder(array $entities): SelectQueryBuilderInterface
     {
@@ -103,7 +98,6 @@ class HasOneRelationship extends AbstractRelationship
             );
     }
 
-    #[NoDiscard]
     #[Override]
     public function matchRelationship(
         array $entities,

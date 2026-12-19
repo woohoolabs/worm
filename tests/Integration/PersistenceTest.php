@@ -6,7 +6,6 @@ namespace WoohooLabs\Worm\Tests\Integration;
 
 use InvalidArgumentException;
 use LogicException;
-use NoDiscard;
 use Override;
 use Pdo\Mysql;
 use PDOException;
@@ -55,7 +54,6 @@ final class PersistenceTest extends TestCase
         $this->connection->execute("INSERT INTO notes VALUES (20, 1)");
     }
 
-    #[NoDiscard]
     private function createConnection(bool $foundRows = false): MySqlPdoConnection
     {
         $host = getenv("MYSQL_TEST_HOST");
@@ -168,7 +166,6 @@ final class PersistenceTest extends TestCase
                 parent::__construct($table);
             }
 
-            #[NoDiscard]
             #[Override]
             protected function getRelationships(): array
             {
@@ -924,7 +921,6 @@ final class PersistenceTest extends TestCase
     }
 
     /** @return list<string> */
-    #[NoDiscard]
     private function updates(): array
     {
         $updates = [];

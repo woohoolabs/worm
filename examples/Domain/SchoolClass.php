@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Examples\Domain;
 
 use DateTimeImmutable;
-use NoDiscard;
 
 class SchoolClass
 {
@@ -24,19 +23,16 @@ class SchoolClass
         $this->datetime = $time;
     }
 
-    #[NoDiscard]
     public function getId(): int
     {
         return $this->id;
     }
 
-    #[NoDiscard]
     public function getRoomId(): int
     {
         return $this->roomId;
     }
 
-    #[NoDiscard]
     public function getTeacherId(): int
     {
         return $this->teacherId;
@@ -45,13 +41,11 @@ class SchoolClass
     /**
      * @return Student[]
      */
-    #[NoDiscard]
     public function getStudents(): array
     {
         return $this->students;
     }
 
-    #[NoDiscard]
     public function getDatetime(): DateTimeImmutable
     {
         return $this->datetime;

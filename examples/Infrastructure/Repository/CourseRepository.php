@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Examples\Infrastructure\Repository;
 
-use NoDiscard;
 use WoohooLabs\Worm\Examples\Domain\Course;
 use WoohooLabs\Worm\Examples\Infrastructure\Factory\CourseFactory;
 use WoohooLabs\Worm\Examples\Infrastructure\Model\CourseModel;
@@ -28,7 +27,6 @@ class CourseRepository extends AbstractRepository
     /**
      * @return Course[]
      */
-    #[NoDiscard]
     public function getCoursesInRoom(int $roomNumber): array
     {
         /** @var array<CourseRow> $courses */
