@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Query;
 
+use NoDiscard;
 use WoohooLabs\Larva\Query\Truncate\TruncateQueryBuilder as LarvaTruncateQueryBuilder;
 use WoohooLabs\Larva\Query\Truncate\TruncateQueryBuilderInterface;
 use WoohooLabs\Worm\Execution\QueryExecutor;
@@ -21,6 +22,7 @@ class TruncateQueryBuilder
         $this->queryBuilder->table($model->getTable());
     }
 
+    #[NoDiscard]
     public function getQueryBuilder(): TruncateQueryBuilderInterface
     {
         return $this->queryBuilder;
@@ -31,17 +33,20 @@ class TruncateQueryBuilder
         $this->executor->execute($this->queryBuilder);
     }
 
+    #[NoDiscard]
     public function tryExecute(): bool
     {
         return $this->executor->tryExecute($this->queryBuilder);
     }
 
+    #[NoDiscard]
     public function getSql(): string
     {
         return $this->executor->getSql($this->queryBuilder);
     }
 
     /** @return array<mixed> */
+    #[NoDiscard]
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);

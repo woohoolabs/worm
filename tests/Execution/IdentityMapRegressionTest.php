@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests\Execution;
 
+use NoDiscard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -50,7 +51,8 @@ final class IdentityMapRegressionTest extends TestCase
     {
         $map = new IdentityMap();
         $model = new RecordModel("parents");
-        $map->createObject($model, ["id" => 1, "items" => null], static fn (): stdClass => new stdClass());
+        $object = $map->createObject($model, ["id" => 1, "items" => null], static fn (): stdClass => new stdClass());
+        self::assertSame($object, $map->getObject("parents", "1."));
         self::assertTrue($map->hasObject("parents", "1."));
         self::assertSame([], $map->getRelatedIds("parents", "1.", "items"));
     }
@@ -96,6 +98,7 @@ final class IdentityMapRegressionTest extends TestCase
         }
     }
 
+    #[NoDiscard]
     public static function parentKeys(): array
     {
         return [

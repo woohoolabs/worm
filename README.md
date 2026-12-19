@@ -254,6 +254,10 @@ matching zero rows succeeds. Use `executeStatement()` on INSERT, UPDATE and
 DELETE builders when you need the row count. Each call executes the command
 once and invalidates the affected table in the identity map on success.
 
+Queries, explicit success flags and row counts carry `#[NoDiscard]`.
+PHPStan checks ignored results, and PHP 8.5+ warns at runtime. Fluent
+methods that mutate an existing builder can be used as standalone calls.
+
 ## Advanced Usage
 
 Start a separate transaction after the current one finishes. Larva propagates

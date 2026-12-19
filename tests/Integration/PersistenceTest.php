@@ -6,6 +6,7 @@ namespace WoohooLabs\Worm\Tests\Integration;
 
 use InvalidArgumentException;
 use LogicException;
+use NoDiscard;
 use Override;
 use Pdo\Mysql;
 use PDOException;
@@ -54,6 +55,7 @@ final class PersistenceTest extends TestCase
         $this->connection->execute("INSERT INTO notes VALUES (20, 1)");
     }
 
+    #[NoDiscard]
     private function createConnection(bool $foundRows = false): MySqlPdoConnection
     {
         $host = getenv("MYSQL_TEST_HOST");
@@ -103,9 +105,10 @@ final class PersistenceTest extends TestCase
             ->query($this->parent)
             ->withRelationships(["items", "notes"])
             ->fetchById(1);
-        $this->worm
+        $item = $this->worm
             ->query($this->item)
             ->fetchById(20);
+        self::assertNotSame([], $item);
         self::assertArrayHasKey("items", $row);
         $this->worm->saveRelatedEntities($this->parent, "items", $row, relatedRecords: $row["items"], relatedEntities: []);
 
@@ -165,6 +168,7 @@ final class PersistenceTest extends TestCase
                 parent::__construct($table);
             }
 
+            #[NoDiscard]
             #[Override]
             protected function getRelationships(): array
             {
@@ -183,10 +187,11 @@ final class PersistenceTest extends TestCase
             );
             $this->connection->execute("INSERT INTO $parents VALUES (1), (2)");
             $this->connection->execute("INSERT INTO $items VALUES (10, 1), (20, 2)");
-            $this->worm
+            $rows = $this->worm
                 ->query($parent)
                 ->withRelationships(["items"])
                 ->fetchAll();
+            self::assertCount(2, $rows);
             $this->worm->delete($parent, 1);
 
             $map = $this->worm->getIdentityMap();
@@ -522,7 +527,7 @@ final class PersistenceTest extends TestCase
         self::assertSame(2, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
         self::assertSame("new", $this->connection->fetchColumn("SELECT label FROM items WHERE id = 10"));
 
-        $this->worm->query($this->item)->fetchById(10);
+        self::assertNotSame([], $this->worm->query($this->item)->fetchById(10));
         $this->worm->save($this->item, $row, null);
         self::assertCount(3, $this->updates(), "Tracking is opt-in.");
     }
@@ -574,7 +579,7 @@ final class PersistenceTest extends TestCase
             "touched" => ColumnType::NeverEquivalent,
         ]);
         $worm = Worm::create($this->connection, trackChanges: true);
-        $worm->query($model)->fetchById(1);
+        self::assertNotSame([], $worm->query($model)->fetchById(1));
         $record = [
             "id" => 1,
             "amount" => "123456789012345.5",
@@ -624,7 +629,7 @@ final class PersistenceTest extends TestCase
     {
         $worm = Worm::create($this->connection, trackChanges: true);
         $row = $worm->query($this->item)->fetchById(10);
-        $worm->query($this->item)->withoutChangeTracking()->selectColumn("id")->selectExpression("42", "computed")->fetchById(10);
+        self::assertNotSame([], $worm->query($this->item)->withoutChangeTracking()->selectColumn("id")->selectExpression("42", "computed")->fetchById(10));
 
         $worm->save($this->item, $row, null);
         self::assertCount(1, $this->updates());
@@ -640,11 +645,12 @@ final class PersistenceTest extends TestCase
         $item = $parent["items"][0];
         $worm->queryDelete($this->item)->executeById(10);
 
-        $worm->getIdentityMap()->createObject(
+        $object = $worm->getIdentityMap()->createObject(
             $throughParent ? $this->parent : $this->item,
             $throughParent ? $parent : $item,
             static fn () => (object) $item
         );
+        self::assertEquals((object) $item, $object);
 
         $this->expectException(RecordNotUpdated::class);
         $worm->save($this->item, $item, null);
@@ -653,7 +659,7 @@ final class PersistenceTest extends TestCase
     public function testReloadingARelationshipRestoresTheManagedChild(): void
     {
         $worm = Worm::create($this->connection, trackChanges: true);
-        $worm->query($this->parent)->withRelationships(["items"])->fetchById(1);
+        self::assertNotSame([], $worm->query($this->parent)->withRelationships(["items"])->fetchById(1));
         $worm->getIdentityMap()->invalidate("items");
         $parent = $worm->query($this->parent)->withRelationships(["items"])->fetchById(1);
 
@@ -667,7 +673,7 @@ final class PersistenceTest extends TestCase
     {
         $worm = Worm::create($this->connection, trackChanges: true);
         $map = $worm->getIdentityMap();
-        $worm->query($this->parent)->withRelationships(["items"])->fetchAll();
+        self::assertCount(2, $worm->query($this->parent)->withRelationships(["items"])->fetchAll());
         $other = ["id" => 20, "parent_id" => 2];
         $parent = $worm->query($this->parent)->withoutChangeTracking()->withRelationships(["items"])->fetchById(1);
         self::assertArrayHasKey("items", $parent);
@@ -918,6 +924,7 @@ final class PersistenceTest extends TestCase
     }
 
     /** @return list<string> */
+    #[NoDiscard]
     private function updates(): array
     {
         $updates = [];

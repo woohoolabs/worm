@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Query;
 
+use NoDiscard;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder as LarvaSelectQueryBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Worm\Execution\QueryExecutor;
@@ -168,12 +169,14 @@ class SelectQueryBuilder
         return $this;
     }
 
+    #[NoDiscard]
     public function getQueryBuilder(): SelectQueryBuilderInterface
     {
         return $this->queryBuilder;
     }
 
     /** @return array<string, mixed> */
+    #[NoDiscard]
     public function fetchById(mixed $id): array
     {
         $query = clone $this->queryBuilder;
@@ -185,6 +188,7 @@ class SelectQueryBuilder
     }
 
     /** @return array<string, mixed> */
+    #[NoDiscard]
     public function fetchFirst(): array
     {
         $query = clone $this->queryBuilder;
@@ -194,16 +198,19 @@ class SelectQueryBuilder
     }
 
     /** @return array<array<string, mixed>> */
+    #[NoDiscard]
     public function fetchAll(): array
     {
         return $this->executor->fetchAll($this->model, $this->queryBuilder, $this->relationships, $this->trackChanges);
     }
 
+    #[NoDiscard]
     public function fetchColumn(): mixed
     {
         return $this->executor->fetchColumn($this->queryBuilder);
     }
 
+    #[NoDiscard]
     public function fetchCount(string $column = "*"): int
     {
         $count = LarvaSelectQueryBuilder::create()
@@ -213,12 +220,14 @@ class SelectQueryBuilder
         return (int) $this->executor->fetchColumn($count);
     }
 
+    #[NoDiscard]
     public function getSql(): string
     {
         return $this->executor->getSql($this->queryBuilder);
     }
 
     /** @return array<mixed> */
+    #[NoDiscard]
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);
@@ -228,6 +237,7 @@ class SelectQueryBuilder
      * @param array<class-string, array<string, true>> $ancestors
      * @return array<array-key, string|array<mixed>>
      */
+    #[NoDiscard]
     private function getModelRelationships(ModelInterface $model, array $ancestors = []): array
     {
         $result = [];

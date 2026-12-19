@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm;
 
 use LogicException;
+use NoDiscard;
 use Throwable;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Connection\UpdateRowCountMode;
@@ -24,6 +25,7 @@ class Worm
     private readonly QueryExecutor $queryExecutor;
     private readonly Persister $persister;
 
+    #[NoDiscard]
     public static function create(ConnectionInterface $connection, bool $trackChanges = false): self
     {
         return new self($connection, new IdentityMap($trackChanges, $connection->getColumnValueNormalizer()));
@@ -37,31 +39,37 @@ class Worm
         $this->persister = new Persister($connection, $identityMap);
     }
 
+    #[NoDiscard]
     public function newUnitOfWork(): UnitOfWork
     {
         return new UnitOfWork($this);
     }
 
+    #[NoDiscard]
     public function query(ModelInterface $model): SelectQueryBuilder
     {
         return new SelectQueryBuilder($model, $this->queryExecutor);
     }
 
+    #[NoDiscard]
     public function queryInsert(ModelInterface $model): InsertQueryBuilder
     {
         return new InsertQueryBuilder($model, $this->queryExecutor);
     }
 
+    #[NoDiscard]
     public function queryUpdate(ModelInterface $model): UpdateQueryBuilder
     {
         return new UpdateQueryBuilder($model, $this->queryExecutor);
     }
 
+    #[NoDiscard]
     public function queryDelete(ModelInterface $model): DeleteQueryBuilder
     {
         return new DeleteQueryBuilder($model, $this->queryExecutor);
     }
 
+    #[NoDiscard]
     public function queryTruncate(ModelInterface $model): TruncateQueryBuilder
     {
         return new TruncateQueryBuilder($model, $this->queryExecutor);
@@ -192,11 +200,13 @@ class Worm
         $this->persister->delete($model, $id);
     }
 
+    #[NoDiscard]
     public function getIdentityMap(): IdentityMap
     {
         return $this->queryExecutor->getIdentityMap();
     }
 
+    #[NoDiscard]
     public function getConnection(): ConnectionInterface
     {
         return $this->connection;

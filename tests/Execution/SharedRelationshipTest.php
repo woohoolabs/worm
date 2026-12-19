@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Tests\Execution;
 
 use LogicException;
+use NoDiscard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -15,6 +16,7 @@ use WoohooLabs\Worm\Tests\TestDouble\RecordModel;
 
 final class SharedRelationshipTest extends TestCase
 {
+    #[NoDiscard]
     public static function sharedCollections(): array
     {
         return [["reference"], ["linked"]];

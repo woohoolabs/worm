@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Query;
 
+use NoDiscard;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilder as LarvaInsertQueryBuilder;
 use WoohooLabs\Larva\Query\Insert\InsertQueryBuilderInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
@@ -65,6 +66,7 @@ class InsertQueryBuilder
         return $this;
     }
 
+    #[NoDiscard]
     public function getQueryBuilder(): InsertQueryBuilderInterface
     {
         return $this->queryBuilder;
@@ -75,22 +77,26 @@ class InsertQueryBuilder
         $this->executor->execute($this->queryBuilder);
     }
 
+    #[NoDiscard]
     public function tryExecute(): bool
     {
         return $this->executor->tryExecute($this->queryBuilder);
     }
 
+    #[NoDiscard]
     public function executeStatement(): int
     {
         return $this->executor->executeStatement($this->queryBuilder);
     }
 
+    #[NoDiscard]
     public function getSql(): string
     {
         return $this->executor->getSql($this->queryBuilder);
     }
 
     /** @return array<mixed> */
+    #[NoDiscard]
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);

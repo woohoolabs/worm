@@ -27,7 +27,7 @@ final class CircularHydrationTest extends TestCase
         };
 
         try {
-            $map->createObject($parents, $row, static fn () => $map->createObject($children, $row, $loadChild));
+            $_ = $map->createObject($parents, $row, static fn () => $map->createObject($children, $row, $loadChild));
             self::fail("A factory cycle must throw.");
         } catch (LogicException $exception) {
             self::assertStringContainsString("table 'parents'", $exception->getMessage());

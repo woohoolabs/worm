@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Examples\Infrastructure\Factory;
 
 use LogicException;
+use NoDiscard;
 use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Model\ModelInterface;
 
@@ -23,6 +24,7 @@ abstract class AbstractFactory
      *
      * @template T of object
      */
+    #[NoDiscard]
     protected function createObject(string $class, ModelInterface $model, array $entity, callable $factory): object
     {
         if ($model->getId($entity) === null) {

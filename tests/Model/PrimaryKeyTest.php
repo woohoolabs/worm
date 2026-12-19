@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Tests\Model;
 
 use InvalidArgumentException;
+use NoDiscard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -50,6 +51,7 @@ final class PrimaryKeyTest extends TestCase
         );
     }
 
+    #[NoDiscard]
     public static function invalidKeys(): array
     {
         return [
@@ -68,6 +70,6 @@ final class PrimaryKeyTest extends TestCase
         $model = new RecordModel("items", ["left", "right"]);
         self::assertSame("", $model->getHashFromId($id));
         $this->expectException(InvalidArgumentException::class);
-        $model->createConditionBuilder($id);
+        $_ = $model->createConditionBuilder($id);
     }
 }

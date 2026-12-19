@@ -62,8 +62,9 @@ final class TransitiveRelationshipsTest extends TestCase
             ->method("fetchAll")
             ->with($model, self::anything(), $expected)
             ->willReturn([]);
-        (new SelectQueryBuilder($model, $executor))
+        $rows = (new SelectQueryBuilder($model, $executor))
             ->withAllTransitiveRelationships()
             ->fetchAll();
+        self::assertSame([], $rows);
     }
 }

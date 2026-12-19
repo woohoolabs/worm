@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Query;
 
+use NoDiscard;
 use WoohooLabs\Larva\Query\Update\UpdateQueryBuilder as LarvaUpdateQueryBuilder;
 use WoohooLabs\Larva\Query\Update\UpdateQueryBuilderInterface;
 use WoohooLabs\Worm\Execution\QueryExecutor;
@@ -43,6 +44,7 @@ class UpdateQueryBuilder
         return $this;
     }
 
+    #[NoDiscard]
     public function getQueryBuilder(): UpdateQueryBuilderInterface
     {
         return $this->queryBuilder;
@@ -53,11 +55,13 @@ class UpdateQueryBuilder
         $this->executor->execute($this->queryBuilder);
     }
 
+    #[NoDiscard]
     public function tryExecute(): bool
     {
         return $this->executor->tryExecute($this->queryBuilder);
     }
 
+    #[NoDiscard]
     public function executeStatement(): int
     {
         return $this->executor->executeStatement($this->queryBuilder);
@@ -68,11 +72,13 @@ class UpdateQueryBuilder
         $this->executor->execute($this->createQueryById($id));
     }
 
+    #[NoDiscard]
     public function tryExecuteById(mixed $id): bool
     {
         return $this->executor->tryExecute($this->createQueryById($id));
     }
 
+    #[NoDiscard]
     private function createQueryById(mixed $id): UpdateQueryBuilderInterface
     {
         $query = clone $this->queryBuilder;
@@ -81,12 +87,14 @@ class UpdateQueryBuilder
         return $query;
     }
 
+    #[NoDiscard]
     public function getSql(): string
     {
         return $this->executor->getSql($this->queryBuilder);
     }
 
     /** @return array<mixed> */
+    #[NoDiscard]
     public function getParams(): array
     {
         return $this->executor->getParams($this->queryBuilder);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Examples\Infrastructure\Model;
 
+use NoDiscard;
 use Override;
 use WoohooLabs\Worm\Examples\Domain\Course;
 use WoohooLabs\Worm\Examples\Domain\SchoolClass;
@@ -31,12 +32,14 @@ class ClassModel extends AbstractModel
         parent::__construct();
     }
 
+    #[NoDiscard]
     #[Override]
     public function getTable(): string
     {
         return "classes";
     }
 
+    #[NoDiscard]
     #[Override]
     public function getPrimaryKeys(): array
     {
@@ -44,6 +47,7 @@ class ClassModel extends AbstractModel
     }
 
     /** @return array<string, int|string> */
+    #[NoDiscard]
     public function mapClass(Course $course, SchoolClass $class): array
     {
         return [
@@ -55,6 +59,7 @@ class ClassModel extends AbstractModel
         ];
     }
 
+    #[NoDiscard]
     #[Override]
     protected function getRelationships(): array
     {

@@ -2,6 +2,7 @@
 
 ADDED:
 
+- Mark queries and required results with `#[NoDiscard]`. PHP 8.5+ warns when callers discard these results. PHPStan also checks callers on PHP 8.4. Mark overrides with `#[Override]`.
 - DML builders expose `tryExecute()` for an explicit success flag and `executeStatement()` for row counts on INSERT, UPDATE and DELETE. UPDATE and DELETE also support `tryExecuteById()`.
 - Opt in to change tracking with `Worm::create($connection, trackChanges: true)`. Ordinary saves skip unchanged rows and update only changed or unknown columns, including owned collections in a unit of work.
 - Bypass tracking for a single query with `withoutChangeTracking()` or a single save with `trackChanges: false`. Use `forgetSnapshots()` to discard comparison values without detaching objects.

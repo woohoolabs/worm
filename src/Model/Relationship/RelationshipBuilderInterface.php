@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Model\Relationship;
 
+use NoDiscard;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
 
 interface RelationshipBuilderInterface
@@ -27,5 +28,6 @@ interface RelationshipBuilderInterface
 
     public function offset(?int $offset): RelationshipBuilderInterface;
 
+    #[NoDiscard]
     public function toRelationship(): RelationshipInterface;
 }

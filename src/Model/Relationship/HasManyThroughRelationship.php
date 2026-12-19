@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Model\Relationship;
 
+use NoDiscard;
 use Override;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
@@ -28,12 +29,14 @@ class HasManyThroughRelationship extends AbstractRelationship
         parent::__construct($parentModel, $isCascadedDelete);
     }
 
+    #[NoDiscard]
     #[Override]
     public function getModel(): ModelInterface
     {
         return $this->relatedModel;
     }
 
+    #[NoDiscard]
     #[Override]
     public function getQueryBuilder(array $entities): SelectQueryBuilderInterface
     {
@@ -97,6 +100,7 @@ class HasManyThroughRelationship extends AbstractRelationship
             );
     }
 
+    #[NoDiscard]
     #[Override]
     public function matchRelationship(
         array $entities,

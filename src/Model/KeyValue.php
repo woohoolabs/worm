@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Model;
 
+use NoDiscard;
+
 use function is_bool;
 use function is_finite;
 use function is_float;
@@ -16,6 +18,7 @@ use const JSON_THROW_ON_ERROR;
 /** @internal */
 final class KeyValue
 {
+    #[NoDiscard]
     public static function normalize(mixed $value): ?string
     {
         if (is_bool($value)) {
