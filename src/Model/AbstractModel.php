@@ -6,6 +6,7 @@ namespace WoohooLabs\Worm\Model;
 
 use DomainException;
 use InvalidArgumentException;
+use Override;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
 use WoohooLabs\Larva\Type\ColumnType;
@@ -54,6 +55,7 @@ abstract class AbstractModel implements ModelInterface
         $this->relationships = $this->getRelationships();
     }
 
+    #[Override]
     public function getColumnType(string $column): ColumnType
     {
         return ColumnType::Strict;
@@ -62,11 +64,13 @@ abstract class AbstractModel implements ModelInterface
     /**
      * @return string[]
      */
+    #[Override]
     public function getRelationshipNames(): array
     {
         return array_keys($this->relationships);
     }
 
+    #[Override]
     public function getRelationship(string $name): RelationshipInterface
     {
         if (array_key_exists($name, $this->relationships) === false) {
@@ -80,6 +84,7 @@ abstract class AbstractModel implements ModelInterface
         return $this->relationships[$name];
     }
 
+    #[Override]
     public function getId(array $record): mixed
     {
         $primaryKeys = $this->getPrimaryKeys();
@@ -102,11 +107,13 @@ abstract class AbstractModel implements ModelInterface
         return $id;
     }
 
+    #[Override]
     public function getHash(array $record): string
     {
         return $this->getHashFromId($this->getId($record));
     }
 
+    #[Override]
     public function getHashFromId(mixed $id): string
     {
         $keys = $this->getPrimaryKeys();
@@ -134,6 +141,7 @@ abstract class AbstractModel implements ModelInterface
         return $hash;
     }
 
+    #[Override]
     public function createConditionBuilder(mixed $id): ConditionBuilderInterface
     {
         $primaryKeys = $this->getPrimaryKeys();
@@ -158,6 +166,7 @@ abstract class AbstractModel implements ModelInterface
         return $conditionBuilder;
     }
 
+    #[Override]
     public function addRelationshipsToIdentityMap(IdentityMap $identityMap, array $entity): void
     {
         $relationshipNames = $this->getRelationshipNames();
@@ -171,6 +180,7 @@ abstract class AbstractModel implements ModelInterface
         }
     }
 
+    #[Override]
     public function cascadeDelete(Persister $persister, mixed $id): void
     {
         foreach ($this->getRelationshipNames() as $relationshipName) {

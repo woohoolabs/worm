@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests\TestDouble;
 
+use Override;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Worm\Model\AbstractModel;
 use WoohooLabs\Worm\Model\Relationship\RelationshipInterface;
@@ -18,16 +19,19 @@ class RecordModel extends AbstractModel
         parent::__construct();
     }
 
+    #[Override]
     public function getTable(): string
     {
         return $this->table;
     }
 
+    #[Override]
     public function getPrimaryKeys(): array
     {
         return $this->keys;
     }
 
+    #[Override]
     protected function getRelationships(): array
     {
         if ($this->table !== "parents") {

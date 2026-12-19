@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests\TestDouble;
 
+use Override;
 use RuntimeException;
 use WoohooLabs\Larva\Connection\ConnectionInterface;
 use WoohooLabs\Larva\Connection\UpdateRowCountMode;
@@ -24,6 +25,7 @@ class DummyConnection implements ConnectionInterface
      * @param array<mixed> $params
      * @return array<array<string, mixed>>
      */
+    #[Override]
     public function fetchAll(string $sql, array $params = []): array
     {
         return [];
@@ -33,18 +35,21 @@ class DummyConnection implements ConnectionInterface
      * @param array<mixed> $params
      * @return iterable<mixed>
      */
+    #[Override]
     public function fetch(string $sql, array $params = []): iterable
     {
         return [];
     }
 
     /** @param array<mixed> $params */
+    #[Override]
     public function fetchColumn(string $sql, array $params = []): mixed
     {
         return null;
     }
 
     /** @param array<mixed> $params */
+    #[Override]
     public function execute(string $sql, array $params = []): void
     {
         if ($this->writeResult === false) {
@@ -52,11 +57,13 @@ class DummyConnection implements ConnectionInterface
         }
     }
 
+    #[Override]
     public function tryExecute(string $sql, array $params = []): bool
     {
         return $this->writeResult;
     }
 
+    #[Override]
     public function executeStatement(string $sql, array $params = []): int
     {
         if ($this->writeResult === false) {
@@ -66,43 +73,52 @@ class DummyConnection implements ConnectionInterface
         return 1;
     }
 
+    #[Override]
     public function getUpdateRowCountMode(): UpdateRowCountMode
     {
         return UpdateRowCountMode::ChangedRows;
     }
 
+    #[Override]
     public function fetchCurrentRows(SelectQueryBuilderInterface $query): array
     {
         return $query->fetchAll($this);
     }
 
+    #[Override]
     public function beginTransaction(): void
     {
     }
 
+    #[Override]
     public function commit(): void
     {
     }
 
+    #[Override]
     public function rollback(): void
     {
     }
 
+    #[Override]
     public function getLastInsertedId(?string $name = null): string
     {
         return "";
     }
 
+    #[Override]
     public function getColumnValueNormalizer(): ColumnValueNormalizerInterface
     {
         return new DefaultColumnValueNormalizer();
     }
 
+    #[Override]
     public function getDriver(): DriverInterface
     {
         return new MySqlDriver();
     }
 
+    #[Override]
     public function getLog(): array
     {
         return [];

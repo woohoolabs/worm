@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Examples\Infrastructure\Model;
 
+use Override;
 use WoohooLabs\Worm\Examples\Domain\Course;
 use WoohooLabs\Worm\Examples\Domain\SchoolClass;
 use WoohooLabs\Worm\Model\AbstractModel;
@@ -30,11 +31,13 @@ class ClassModel extends AbstractModel
         parent::__construct();
     }
 
+    #[Override]
     public function getTable(): string
     {
         return "classes";
     }
 
+    #[Override]
     public function getPrimaryKeys(): array
     {
         return [$this->id];
@@ -52,6 +55,7 @@ class ClassModel extends AbstractModel
         ];
     }
 
+    #[Override]
     protected function getRelationships(): array
     {
         return [

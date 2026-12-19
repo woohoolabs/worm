@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Tests\Execution;
 
 use InvalidArgumentException;
+use Override;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use WoohooLabs\Worm\Execution\IdentityMap;
@@ -18,6 +19,7 @@ final class ManagedObjectTest extends TestCase
     private Persister $persister;
     private RecordModel $model;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->map = new IdentityMap();

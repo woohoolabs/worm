@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Tests\Execution;
 
+use Override;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
@@ -210,6 +211,7 @@ final class ChangeTrackingTest extends TestCase
     {
         $model = new TypedRecordModel("items", ["active" => ColumnType::Boolean, "touched" => ColumnType::NeverEquivalent]);
         $normalizer = new class extends MySqlColumnValueNormalizer {
+            #[Override]
             protected function normalizeBoolean(mixed $value): ?string
             {
                 return $value === "t" ? "1" : parent::normalizeBoolean($value);

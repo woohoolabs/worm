@@ -6,6 +6,7 @@ namespace WoohooLabs\Worm\Tests\Integration;
 
 use InvalidArgumentException;
 use LogicException;
+use Override;
 use Pdo\Mysql;
 use PDOException;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -38,6 +39,7 @@ final class PersistenceTest extends TestCase
     private RecordModel $parent;
     private RecordModel $item;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->connection = $this->createConnection();
@@ -163,6 +165,7 @@ final class PersistenceTest extends TestCase
                 parent::__construct($table);
             }
 
+            #[Override]
             protected function getRelationships(): array
             {
                 return [

@@ -1,4 +1,5 @@
 parameters:
+    checkMissingOverrideMethodAttribute: true
     bootstrapFiles:
         - vendor/autoload.php
     checkMissingCallableSignature: true

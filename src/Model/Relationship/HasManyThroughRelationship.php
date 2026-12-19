@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Model\Relationship;
 
+use Override;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Worm\Execution\IdentityMap;
@@ -27,11 +28,13 @@ class HasManyThroughRelationship extends AbstractRelationship
         parent::__construct($parentModel, $isCascadedDelete);
     }
 
+    #[Override]
     public function getModel(): ModelInterface
     {
         return $this->relatedModel;
     }
 
+    #[Override]
     public function getQueryBuilder(array $entities): SelectQueryBuilderInterface
     {
         $queryBuilder = $this->createRelatedQuery($entities);
@@ -61,11 +64,13 @@ class HasManyThroughRelationship extends AbstractRelationship
             );
     }
 
+    #[Override]
     public function cascadeDelete(Persister $persister, string $relationshipName, mixed $parentId): void
     {
         // Deleting an owner can cascade to its junction rows. The target rows belong to their own table.
     }
 
+    #[Override]
     public function connectToParent(SelectQueryBuilderInterface $selectQueryBuilder): void
     {
         $selectQueryBuilder
@@ -92,6 +97,7 @@ class HasManyThroughRelationship extends AbstractRelationship
             );
     }
 
+    #[Override]
     public function matchRelationship(
         array $entities,
         string $relationshipName,
@@ -109,6 +115,7 @@ class HasManyThroughRelationship extends AbstractRelationship
         );
     }
 
+    #[Override]
     public function addRelationshipToIdentityMap(
         IdentityMap $identityMap,
         string $relationshipName,

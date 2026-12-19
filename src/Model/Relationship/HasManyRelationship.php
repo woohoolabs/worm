@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Model\Relationship;
 
+use Override;
 use WoohooLabs\Worm\Execution\IdentityMap;
 
 class HasManyRelationship extends HasOneRelationship
 {
+    #[Override]
     public function matchRelationship(
         array $entities,
         string $relationshipName,
@@ -24,6 +26,7 @@ class HasManyRelationship extends HasOneRelationship
         );
     }
 
+    #[Override]
     public function addRelationshipToIdentityMap(
         IdentityMap $identityMap,
         string $relationshipName,

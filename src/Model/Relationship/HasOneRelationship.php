@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Model\Relationship;
 
 use InvalidArgumentException;
+use Override;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilderInterface;
 use WoohooLabs\Worm\Execution\IdentityMap;
@@ -25,6 +26,7 @@ class HasOneRelationship extends AbstractRelationship
         parent::__construct($parentModel, $isCascadedDelete);
     }
 
+    #[Override]
     public function getModel(): ModelInterface
     {
         return $this->relatedModel;
@@ -62,6 +64,7 @@ class HasOneRelationship extends AbstractRelationship
         return $child;
     }
 
+    #[Override]
     public function getQueryBuilder(array $entities): SelectQueryBuilderInterface
     {
         $queryBuilder = $this->createRelatedQuery($entities);
@@ -79,6 +82,7 @@ class HasOneRelationship extends AbstractRelationship
             );
     }
 
+    #[Override]
     public function connectToParent(SelectQueryBuilderInterface $selectQueryBuilder): void
     {
         $selectQueryBuilder
@@ -94,6 +98,7 @@ class HasOneRelationship extends AbstractRelationship
             );
     }
 
+    #[Override]
     public function matchRelationship(
         array $entities,
         string $relationshipName,
@@ -110,6 +115,7 @@ class HasOneRelationship extends AbstractRelationship
         );
     }
 
+    #[Override]
     public function addRelationshipToIdentityMap(
         IdentityMap $identityMap,
         string $relationshipName,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\Worm\Model\Relationship;
 
+use Override;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilder;
 use WoohooLabs\Larva\Query\Condition\ConditionBuilderInterface;
 use WoohooLabs\Larva\Query\Select\SelectQueryBuilder;
@@ -27,6 +28,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         $this->queryBuilder = new SelectQueryBuilder();
     }
 
+    #[Override]
     public function distinct(bool $isDistinct = true): RelationshipBuilderInterface
     {
         $this->queryBuilder->distinct($isDistinct);
@@ -34,6 +36,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this;
     }
 
+    #[Override]
     public function where(ConditionBuilderInterface $where): RelationshipBuilderInterface
     {
         $this->queryBuilder->where($where);
@@ -41,6 +44,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this;
     }
 
+    #[Override]
     public function addWhereGroup(ConditionBuilderInterface $where, string $operator = "AND"): RelationshipBuilderInterface
     {
         $this->queryBuilder->addWhereGroup($where, $operator);
@@ -48,6 +52,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this;
     }
 
+    #[Override]
     public function groupBy(string $attribute): RelationshipBuilderInterface
     {
         $this->queryBuilder->groupBy($attribute);
@@ -55,6 +60,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this;
     }
 
+    #[Override]
     public function groupByAttributes(array $attributes): RelationshipBuilderInterface
     {
         $this->queryBuilder->groupByAttributes($attributes);
@@ -62,6 +68,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this;
     }
 
+    #[Override]
     public function having(ConditionBuilderInterface $having): RelationshipBuilderInterface
     {
         $this->queryBuilder->having($having);
@@ -69,6 +76,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this;
     }
 
+    #[Override]
     public function orderBy(string $attribute, string $direction = "ASC"): RelationshipBuilderInterface
     {
         $this->queryBuilder->orderByAttribute($attribute, $direction);
@@ -76,6 +84,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this;
     }
 
+    #[Override]
     public function limit(?int $limit): RelationshipBuilderInterface
     {
         $this->queryBuilder->limit($limit);
@@ -83,6 +92,7 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this;
     }
 
+    #[Override]
     public function offset(?int $offset): RelationshipBuilderInterface
     {
         $this->queryBuilder->offset($offset);
@@ -90,16 +100,19 @@ abstract class AbstractRelationship implements RelationshipInterface, Relationsh
         return $this;
     }
 
+    #[Override]
     public function toRelationship(): RelationshipInterface
     {
         return $this;
     }
 
+    #[Override]
     public function getParentModel(): ModelInterface
     {
         return $this->parentModel;
     }
 
+    #[Override]
     public function cascadeDelete(Persister $persister, string $relationshipName, mixed $parentId): void
     {
         if ($this->cascadedDelete === false) {
