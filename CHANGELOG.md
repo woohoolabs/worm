@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0 - 2026-12-19
 
 ADDED:
 
@@ -17,10 +17,6 @@ CHANGED:
 - Require Larva 0.11.0 for throwing DML and transaction commands, column comparisons, current reads and UPDATE row counts.
 - Skip the existence check for invalidated records when updates count matching rows. Delegate current reads, including ownership checks, to the writer connection.
 - Invalidate affected identities after successful bulk writes and custom unit-of-work operations. Declare `affectedTables` on `enqueue()` to narrow invalidation. Hydrating a previously fetched row cannot restore an invalidated identity. An update of a missing invalidated row raises `RecordNotUpdated`.
-
-REMOVED:
-
-DEPRECATED:
 
 FIXED:
 
