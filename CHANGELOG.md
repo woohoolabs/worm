@@ -1,3 +1,15 @@
+## Unreleased
+
+ADDED:
+
+CHANGED:
+
+REMOVED:
+
+DEPRECATED:
+
+FIXED:
+
 ## 0.12.0 - 2026-12-25
 
 ADDED:
