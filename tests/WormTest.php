@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WoohooLabs\Worm\Tests;
 
 use PHPUnit\Framework\TestCase;
+use WoohooLabs\Larva\Query\Expression;
 use WoohooLabs\Worm\Execution\IdentityMap;
 use WoohooLabs\Worm\Tests\TestDouble\DummyConnection;
 use WoohooLabs\Worm\Tests\TestDouble\RecordModel;
@@ -31,6 +32,24 @@ class WormTest extends TestCase
         $worm = $this->createWorm();
 
         self::assertSame("items", $worm->queryInsert(new RecordModel("items"))->getQueryBuilder()->toQuery()->getInto());
+    }
+
+    public function testInsertBindsDuplicateKeyUpdatesAfterAllRows(): void
+    {
+        $insert = $this->createWorm()->queryInsert(new RecordModel("items"))
+            ->multipleFields([
+                ["id" => 1, "count" => new Expression("GREATEST(?, ?)", [5, 0])],
+                ["id" => 2, "count" => 10],
+            ])
+            ->valuesAlias("incoming")
+            ->onDuplicateKeyUpdateExpression("count", "incoming.count + ?", [7])
+            ->onDuplicateKeyUpdate(["active" => true]);
+
+        self::assertStringEndsWith(
+            "VALUES (?,GREATEST(?, ?)),(?,?) AS `incoming` ON DUPLICATE KEY UPDATE `count` = incoming.count + ?, `active` = ?",
+            $insert->getSql()
+        );
+        self::assertSame([1, 5, 0, 2, 10, 7, 1], $insert->getParams());
     }
 
     public function testQueryTruncate(): void

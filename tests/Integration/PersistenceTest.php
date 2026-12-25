@@ -264,6 +264,22 @@ final class PersistenceTest extends TestCase
         self::assertSame(1, $this->connection->fetchColumn("SELECT parent_id FROM items WHERE id = 10"));
     }
 
+    public function testDuplicateKeyNoOpPreservesExistingRowsAndInsertsNewRowsInOneBatch(): void
+    {
+        $map = $this->worm->getIdentityMap();
+        $map->addIdentity("items", "10.");
+        $this->worm->queryInsert($this->item)
+            ->multipleFields([["id" => 10, "parent_id" => 2], ["id" => 30, "parent_id" => 1]])
+            ->onDuplicateKeyUpdateExpression("id", "id")
+            ->execute();
+
+        self::assertSame(IdentityMap::STATE_UNKNOWN, $map->getState("items", "10."));
+        self::assertSame([
+            ["id" => 10, "parent_id" => 1],
+            ["id" => 30, "parent_id" => 1],
+        ], $this->connection->fetchAll("SELECT * FROM items WHERE id IN (10, 30) ORDER BY id"));
+    }
+
     public function testOnlySuccessfulWritesInvalidateTrackedIdentities(): void
     {
         $map = $this->worm->getIdentityMap();

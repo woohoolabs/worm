@@ -2,7 +2,11 @@
 
 ADDED:
 
+- Configure `valuesAlias()`, `onDuplicateKeyUpdate()` and `onDuplicateKeyUpdateExpression()` directly on the Worm insert builder for single and bulk writes.
+
 CHANGED:
+
+- Require Larva `^0.12.0` for parameterized INSERT expressions in `fields()` and `multipleFields()`.
 
 REMOVED:
 

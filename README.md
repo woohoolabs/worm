@@ -258,6 +258,29 @@ once and invalidates the affected table in the identity map on success.
 PHPStan checks ignored results, and PHP 8.5+ warns at runtime. Ordinary queries
 and fluent methods that mutate a builder can be called without using the result.
 
+### Duplicate keys on insert
+
+Use `queryInsert()` for a bulk write with an explicit duplicate key policy.
+Both `fields()` and `multipleFields()` accept Larva's `WoohooLabs\Larva\Query\Expression`
+as a column value. Use trusted SQL with positional parameters for computed
+values and pass ordinary data directly.
+`onDuplicateKeyUpdate()` binds replacement values. Supply trusted SQL and
+separate bindings to `onDuplicateKeyUpdateExpression()` for computed updates.
+
+```php
+$worm->queryInsert($itemModel)
+    ->multipleFields($rows)
+    ->valuesAlias("incoming")
+    ->onDuplicateKeyUpdateExpression("label", "CONCAT(incoming.label, ?)", [$suffix])
+    ->onDuplicateKeyUpdate(["needs_sync" => true])
+    ->execute();
+```
+
+MySQL supports the optional incoming row alias from 8.0.19. To retain an
+existing row, use `->onDuplicateKeyUpdateExpression("id", "id")` without
+an alias or other assignments. Successful execution invalidates the affected
+table in the identity map.
+
 ## Advanced Usage
 
 Start a separate transaction after the current one finishes. Larva propagates

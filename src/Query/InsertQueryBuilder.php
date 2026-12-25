@@ -59,6 +59,32 @@ class InsertQueryBuilder
         return $this;
     }
 
+    public function valuesAlias(string $alias): InsertQueryBuilder
+    {
+        $this->queryBuilder->valuesAlias($alias);
+
+        return $this;
+    }
+
+    /** @param array<string, mixed> $values */
+    public function onDuplicateKeyUpdate(array $values): InsertQueryBuilder
+    {
+        $this->queryBuilder->onDuplicateKeyUpdate($values);
+
+        return $this;
+    }
+
+    /**
+     * @param literal-string $expression
+     * @param array<mixed> $params
+     */
+    public function onDuplicateKeyUpdateExpression(string $column, string $expression, array $params = []): InsertQueryBuilder
+    {
+        $this->queryBuilder->onDuplicateKeyUpdateExpression($column, $expression, $params);
+
+        return $this;
+    }
+
     public function select(SelectQueryBuilderInterface $select): InsertQueryBuilder
     {
         $this->queryBuilder->select($select);
