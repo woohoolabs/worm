@@ -1,4 +1,4 @@
-## Unreleased
+## 0.12.0 - 2026-12-25
 
 ADDED:
 
@@ -7,12 +7,6 @@ ADDED:
 CHANGED:
 
 - Require Larva `^0.12.0` for parameterized INSERT expressions in `fields()` and `multipleFields()`.
-
-REMOVED:
-
-DEPRECATED:
-
-FIXED:
 
 ## 0.11.1 - 2026-12-19
 
